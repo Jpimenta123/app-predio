@@ -1,6 +1,6 @@
 import 'server-only'
 import { lerCoeficientes, lerDefinicoes, lerUnidades } from './bd'
-import { aumentoDoAno, contratoAtivo, contratoFuturo, hoje, porConfirmar, rendaEm, somarDias, type Arredondamento } from './rendas'
+import { aumentoDoAno, contratoAtivo, contratoFuturo, hoje, porConfirmar, rendaEm, situacao, type Arredondamento } from './rendas'
 
 /** Situação de hoje de cada fração, com o próximo aumento. */
 export async function lerResumo() {
@@ -13,9 +13,8 @@ export async function lerResumo() {
       .map(x => aumentoDoAno(c, x, y => ks.find(k => k.ano === y)?.valor ?? null, d.arredondamento as Arredondamento, dia))
       .find(x => x.tipo !== 'nao' && (x.renda?.data_carta ? porConfirmar(x.renda) : x.inicio > dia))
     const prox = a && a.tipo !== 'nao' ? a : undefined
-    // A primeira renda nova é paga no mês anterior ao início.
-    const confirmar = !!prox?.renda && porConfirmar(prox.renda) && somarDias(prox.inicio.slice(0, 8) + '01', -1).slice(0, 7) <= dia.slice(0, 7)
-    return { u, c, confirmar, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && prox.limite <= somarDias(dia, 45) }
+    const sit = situacao(prox ?? { tipo: 'nao', motivo: '' }, dia)
+    return { u, c, sit, confirmar: prox?.tipo === 'enviado' && !!sit.cor, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && !!sit.cor }
   })
   return {
     dia, linhas,

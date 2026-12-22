@@ -4,7 +4,7 @@ import test from 'node:test'
 import { escreverCarta } from '../lib/carta.ts'
 import { lugar } from '../lib/planta.ts'
 import { extrair } from '../lib/coeficiente.ts'
-import { aplicar, aumentoDoAno, contratoAtivo, contratoFuturo, eurosExtenso, lerNumero, rendaEm, type Contrato, type Unidade } from '../lib/rendas.ts'
+import { aplicar, aumentoDoAno, contratoAtivo, contratoFuturo, eurosExtenso, lerNumero, rendaEm, situacao, type Contrato, type Unidade } from '../lib/rendas.ts'
 
 test('arredonda ao cêntimo', () => {
   assert.equal(aplicar(283.22, 1.0256), 290.47)
@@ -122,4 +122,23 @@ test('a renda nova só conta depois de o inquilino começar a pagar', () => {
   nova.pago_desde = '2027-01-01' // paga em janeiro a renda de fevereiro
   assert.equal(rendaEm(c, '2027-01-10')?.valor, 102.56)
   assert.equal(rendaEm(c, '2026-12-31')?.valor, 100)
+})
+
+test('cores dos prazos', () => {
+  const cor = (c: Contrato, dia: string) => situacao(aumentoDoAno(c, 2027, () => 1.0256, 'proximo', dia), dia).cor
+  // Aumento a 1 de abril: a carta tem de chegar até 2 de março.
+  const porEnviar = contrato([['2026-04-01', 100]])
+  assert.equal(cor(porEnviar, '2027-01-15'), '')
+  assert.equal(cor(porEnviar, '2027-01-16'), 'amarelo')
+  assert.equal(cor(porEnviar, '2027-03-02'), 'amarelo')
+  assert.equal(cor(porEnviar, '2027-03-03'), 'vermelho')
+  const enviada = contrato([['2026-04-01', 100], ['2027-04-01', 102.56]])
+  assert.equal(cor(enviada, '2027-04-20'), '') // posta à mão, sem carta
+  enviada.rendas[1].data_carta = '2027-02-01'
+  assert.equal(cor(enviada, '2027-02-28'), '')
+  assert.equal(cor(enviada, '2027-03-01'), 'amarelo')
+  assert.equal(cor(enviada, '2027-04-08'), 'amarelo')
+  assert.equal(cor(enviada, '2027-04-09'), 'vermelho')
+  enviada.rendas[1].pago_desde = '2027-04-01'
+  assert.equal(cor(enviada, '2027-04-20'), 'verde')
 })

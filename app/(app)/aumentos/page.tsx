@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { apagarRenda, marcarEnviada } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { lerAumentos } from '@/lib/lote'
-import { coefTexto, dataCurta, euros, hoje, mesAno, percentagem, somarDias } from '@/lib/rendas'
+import { coefTexto, dataCurta, euros, hoje, mesAno, percentagem, situacao, somarDias } from '@/lib/rendas'
 import { ComecouAPagar } from '../pagamento'
 import { Ano } from './ano'
 import { Coeficiente } from './coeficiente'
@@ -13,6 +13,7 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
   // O coeficiente do ano seguinte sai em setembro ou outubro.
   const ano = pedido >= 2000 && pedido <= 2100 ? pedido : Number(dia.slice(5, 7)) >= 9 ? atual + 1 : atual
   const { linhas, k } = await lerAumentos(ano)
+  const pintadas = linhas.map(l => ({ ...l, sit: situacao(l.a, dia) }))
   const comCarta = linhas.filter(l => l.a.tipo === 'previsto' && !l.falta.length)
 
   return (
@@ -35,19 +36,25 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
           <label>Data das cartas<input form="cartas" type="date" name="data" defaultValue={dia} required /></label>
           <button form="cartas" disabled={!comCarta.length}>Ver cartas escolhidas</button>
         </div>
+        <ul className="legenda">
+          <li className="verde">Já paga a nova renda</li>
+          <li className="amarelo">Está na altura de enviar a carta ou de confirmar o pagamento</li>
+          <li className="vermelho">O prazo passou: carta por enviar ou nova renda por pagar</li>
+        </ul>
         <div className="rolar" style={{ marginTop: 16 }}><table>
           <thead><tr><th /><th>Fração</th><th className="n">Renda atual</th><th className="n">Nova renda</th><th>Em vigor em</th><th>Receber até</th><th>3. Depois de enviar</th></tr></thead>
-          <tbody>{linhas.map(({ u, c, a, falta }) => (
-            <tr key={c.id}>
+          <tbody>{pintadas.map(({ u, c, a, falta, sit }) => (
+            <tr key={c.id} className={sit.cor}>
               <td>{a.tipo === 'previsto' && !falta.length && <input form="cartas" type="checkbox" name="c" value={c.id} aria-label={`Escolher ${u.nome}`} defaultChecked={a.limite >= dia && a.limite <= somarDias(dia, 45)} />}</td>
               <td className="titulo"><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
               {a.tipo === 'nao' ? <td colSpan={5} className="suave bloco">{a.motivo}</td> : <>
                 <td className="n" data-t="Renda atual">{euros(a.base.valor)}</td>
                 <td className="n" data-t="Nova renda"><div><b>{euros(a.valor)}</b><div className="suave peq">+{euros(a.valor - a.base.valor)}</div></div></td>
                 <td data-t="Em vigor em"><div>{dataCurta(a.inicio)}{a.inicio !== a.habitual && <div className="suave peq">Seria a {dataCurta(a.habitual)}, mas a carta já não chega a tempo. Se já a enviaste, regista a data verdadeira.</div>}</div></td>
-                <td data-t="Receber até"><div>{dataCurta(a.limite)}{a.tipo === 'previsto' && a.limite >= dia && a.limite <= somarDias(dia, 45) && <div><span className="et av">Enviar já</span></div>}</div></td>
+                <td data-t="Receber até"><div>{dataCurta(a.limite)}{a.tipo === 'previsto' && sit.cor && <div><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}</div></td>
                 <td className="bloco">{a.tipo === 'enviado' ? <>
                     <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
+                    {sit.cor && sit.cor !== 'verde' && <div style={{ marginTop: 4 }}><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}
                     {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}
                     {a.renda!.pago_desde && <div className="peq">Paga a nova renda desde {mesAno(a.renda!.pago_desde)}</div>}
                     {a.renda!.data_carta && !a.renda!.pago_desde && <div style={{ marginTop: 8 }}><ComecouAPagar r={a.renda!} /></div>}

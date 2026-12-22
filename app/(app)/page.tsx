@@ -6,7 +6,7 @@ import { lerResumo, type Linha } from '@/lib/resumo'
 
 function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
   return (
-    <Link href={`/fracao/${l.u.id}`} className={`fr ${tipo} ${l.c ? '' : 'vaga'}`}>
+    <Link href={`/fracao/${l.u.id}`} className={`fr ${tipo} ${l.c ? '' : 'vaga'} ${l.sit.cor}`}>
       {tipo === 'casa' && <span className="janelas" aria-hidden="true"><i /><i className="varanda" /><i /></span>}
       {tipo === 'loja' && <span className="montra" aria-hidden="true" />}
       {tipo === 'garagem' && <span className="portao" aria-hidden="true" />}
@@ -15,8 +15,7 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
         <span className="quem">{l.c ? l.c.inquilino : 'Vaga'}</span>
         {l.c?.fim && <span className="et av">Sai a {dataCurta(l.c.fim)}</span>}
         {l.futuro && <span className="et">Entra {l.futuro.inquilino} a {dataCurta(l.futuro.inicio)}</span>}
-        {l.confirmar && <span className="et av">Confirmar nova renda</span>}
-        {l.urgente && <span className="et av">Enviar carta</span>}
+        {l.sit.cor && <span className={`et ${l.sit.cor === 'vermelho' ? 'er' : 'av'}`}>{l.sit.texto}</span>}
       </span>
     </Link>
   )
@@ -45,11 +44,11 @@ export default async function Predio() {
             <span>{vagas === 0 ? 'Sem frações vagas' : vagas === 1 ? '1 fração vaga' : `${vagas} frações vagas`}</span></div>
           <div className="tratar"><h2>A tratar</h2>
             {confirmar.length > 0 && <ul>{confirmar.map(l => (
-              <li key={l.u.id}><b>{l.u.nome}</b><span>Já paga a nova renda de € {euros(l.prox!.valor)}?</span><ComecouAPagar r={l.prox!.renda!} /></li>
+              <li key={l.u.id} className={l.sit.cor}><b>{l.u.nome}</b><span>{l.sit.cor === 'vermelho' && 'Pagamento em atraso. '}Já paga a nova renda de € {euros(l.prox!.valor)}?</span><ComecouAPagar r={l.prox!.renda!} /></li>
             ))}</ul>}
             {urgentes.length ? <>
               <ul>{urgentes.map(l => (
-                <li key={l.u.id}><b>{l.u.nome}</b><span>Carta tem de chegar até {dataCurta(l.prox!.limite)}</span></li>
+                <li key={l.u.id} className={l.sit.cor}><b>{l.u.nome}</b><span>{l.sit.cor === 'vermelho' && 'O prazo habitual passou. '}Carta tem de chegar até {dataCurta(l.prox!.limite)}</span></li>
               ))}</ul>
               <Link className="botao" href={`/aumentos?ano=${urgentes[0].prox!.inicio.slice(0, 4)}`}>Tratar das cartas</Link>
             </> : confirmar.length === 0 && <p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p>}

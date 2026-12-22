@@ -132,3 +132,14 @@ summary { cursor: pointer; color: var(--azul); font-weight: 600 } details[open] 
 .abre > summary::-webkit-details-marker { display: none } .abre > summary:hover { background: #0f4d2f } .abre[open] > summary { margin-bottom: 10px }
 .mes { display: flex; gap: 10px; margin-bottom: 10px } .mes label:first-child { min-width: 130px } .mes label { min-width: 90px }
 .ano { display: flex; align-items: center; gap: 10px } .ano select { width: auto; margin: 0; font-weight: 600 }
+
+/* Mapa de cores dos prazos */
+.verde { --cor: #2f9e64; --cor-f: #f0faf4 } .amarelo { --cor: #e9a100; --cor-f: #fff8e6 } .vermelho { --cor: #cf3a2a; --cor-f: #fdeeeb }
+tbody tr:is(.verde, .amarelo, .vermelho), tbody tr:is(.verde, .amarelo, .vermelho):hover { background: var(--cor-f); box-shadow: inset 5px 0 var(--cor) }
+tr:is(.amarelo, .vermelho) .et:is(.av, .er) { background: var(--cor); color: #2b1a00 } tr.vermelho .et.er { color: #fff }
+.fr:is(.amarelo, .vermelho) { box-shadow: 0 0 0 3px var(--cor) } .fr:is(.amarelo, .vermelho) .placa { background: var(--cor-f) }
+.fr:is(.amarelo, .vermelho):is(:hover, :focus-visible) { box-shadow: 0 0 0 4px var(--azul) }
+.fr.amarelo .et.av { background: var(--cor); color: #2b1a00 } .fr.vermelho .et.er { background: var(--cor); color: #fff }
+.tratar li.vermelho { background: var(--erro-f); color: var(--erro) }
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; padding: 0; font-size: 14px; color: var(--suave) }
+.legenda li { display: flex; gap: 8px } .legenda li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 3px; background: var(--cor) }
