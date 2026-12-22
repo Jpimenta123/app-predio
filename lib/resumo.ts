@@ -17,7 +17,7 @@ export async function lerResumo() {
     return { u, c, sit, confirmar: prox?.tipo === 'enviado' && !!sit.cor, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && !!sit.cor }
   })
   return {
-    dia, linhas,
+    dia, linhas, unidades: us,
     total: linhas.reduce((s, l) => s + (l.atual?.valor ?? 0), 0),
     futuro: linhas.reduce((s, l) => s + (l.prox?.valor ?? l.atual?.valor ?? 0), 0),
     vagas: linhas.filter(l => !l.c).length,

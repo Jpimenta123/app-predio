@@ -28,7 +28,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ## Páginas
 
-- **Prédio** (`/`): desenho do prédio, total das rendas e lista "A tratar".
+- **Prédio** (`/`): desenho do prédio, total das rendas, "Contas por ano" (rendas menos despesas e impostos pagos) e lista "A tratar".
 - **Fração** (`/fracao/[id]`): dados, histórico, novo inquilino. Morada e notas editam-se no próprio sítio.
 - **Rendas** (`/rendas`): tabela geral.
 - **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio e "Começou a pagar".
@@ -42,6 +42,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - `lib/despesas.ts`: leitura de valores, datas, código QR, tabelas e andar. Também sem base de dados.
 - `lib/impostos.ts`: prestações do IMI, prazos, cores e rendas do ano.
 - `lib/bd.ts`: tabelas (criadas e atualizadas sozinhas no arranque), leitura, exportar e importar.
+- `lib/balanco.ts`: contas por ano. Rendas estimadas pela renda em vigor em cada mês; despesas pela data; impostos pela data em que foram pagos (os por pagar só aparecem em nota).
 - `lib/resumo.ts`, `lib/lote.ts`: juntam os dados para as páginas.
 - `lib/carta.ts`, `lib/coeficiente.ts`: texto e Word da carta; procura do coeficiente na net.
 - `lib/planta.ts`: lugar de cada fração no desenho, a partir do nome ("2º Dto", "Garagem 1").

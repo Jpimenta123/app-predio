@@ -165,3 +165,12 @@ button.lig { background: none; border: 0; padding: 4px 0; font-size: 14px; color
 }
 
 .anular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 18px 0 }
+
+/* Contas por ano */
+.contas { padding-bottom: 20px; border-bottom: 1px solid var(--linha); margin-bottom: 24px } .contas h2 { margin-bottom: 8px }
+.contas details { border-bottom: 1px solid var(--linha) } .contas summary { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; list-style: none; color: var(--tinta) } .contas summary::-webkit-details-marker { display: none }
+.contas summary b::before { content: "▸"; display: inline-block; width: 16px; color: var(--azul); transition: transform .15s } .contas [open] > summary b::before { transform: rotate(90deg) translateX(1px) }
+.contas details[open] > summary { margin: 0 } .contas summary:hover { color: var(--azul) } .contas details[open] > summary span { visibility: hidden }
+.contas dl { margin: 0 0 12px; padding-left: 16px } .contas dl div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
+.contas .saldo { border-top: 1px solid var(--tinta); margin-top: 5px; padding-top: 7px } .contas .saldo dt, .contas .saldo dd { font-weight: 700; color: var(--tinta); font-size: 18px } .contas .neg { color: var(--erro) }
+.contas p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.4; color: var(--suave) } .contas > p { margin: 12px 0 0 } .contas details p { padding-left: 16px }
