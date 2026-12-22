@@ -164,4 +164,4 @@ button.lig { background: none; border: 0; padding: 4px 0; font-size: 14px; color
   .rascunhos .desc { grid-column: 2 / -1; grid-row: 1 } .rascunhos li > label:nth-of-type(1) { grid-column: 2; grid-row: 2 } .rascunhos li > label:nth-of-type(4) { grid-column: 3; grid-row: 2 } .rascunhos li > label:nth-of-type(3) { grid-column: 2 / -1; grid-row: 3 }
 }
 
-.anular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 18px 0 0 }
+.anular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 18px 0 }

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { AnularEnvios } from '../anular'
 import { dataCurta, euros } from '@/lib/rendas'
 import { lerResumo } from '@/lib/resumo'
 
@@ -14,6 +15,7 @@ export default async function Rendas() {
         <div><span className="suave">Total depois dos próximos aumentos</span><strong>€ {euros(futuro)}</strong></div>
         <div><span className="suave">Frações vagas</span><strong>{vagas} de {linhas.length}</strong></div>
       </div>
+      <AnularEnvios cartas={linhas.map(l => ({ nome: l.u.nome, renda: l.prox?.renda }))} />
       <div className="cartao rolar"><table>
         <thead><tr><th>Fração</th><th>Inquilino</th><th>Início do contrato</th><th>Renegociação</th><th className="n">Renda atual</th><th>Próximo aumento</th><th className="n">Nova renda</th></tr></thead>
         <tbody>{linhas.map(({ u, c, futuro: entra, atual, prox, sit }) => (
