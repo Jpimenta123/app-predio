@@ -123,7 +123,7 @@ export default async function Fracao({ params, searchParams }: Props) {
           <dl className="dados">
             <Dado nome="Renda atual" classe="renda">{atual && <b>€ {euros(atual.valor)}</b>}</Dado>
             <Dado nome="Próximo aumento">{prox && <>€ {euros(prox.valor)} em {dataCurta(prox.inicio)}{' '}
-              <Link className="peq" href={`/aumentos?ano=${prox.inicio.slice(0, 4)}`}>{prox.tipo === 'enviado' ? 'Carta enviada' : 'Tratar da carta'}</Link></>}</Dado>
+              <Link className="peq" href={`/aumentos?ano=${prox.inicio.slice(0, 4)}`}>{prox.renda ? (prox.renda.data_carta ? 'Carta enviada' : 'Renda registada') : 'Tratar da carta'}</Link></>}</Dado>
             <Dado nome="Início do contrato">{c.inicio && dataCurta(c.inicio)}</Dado>
             <Dado nome="Renegociação">{c.renegociacao && dataCurta(c.renegociacao)}</Dado>
             {c.fim && <Dado nome="Fim do contrato">{dataCurta(c.fim)}</Dado>}

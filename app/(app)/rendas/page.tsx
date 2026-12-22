@@ -26,7 +26,7 @@ export default async function Rendas() {
             <td data-t="Início do contrato">{c ? dataCurta(c.inicio) : '—'}</td>
             <td data-t="Renegociação">{c?.renegociacao ? dataCurta(c.renegociacao) : '—'}</td>
             <td className="n" data-t="Renda atual">{atual ? euros(atual.valor) : '—'}</td>
-            <td data-t="Próximo aumento">{!prox ? '—' : <span>{dataCurta(prox.inicio)} <span className={`et ${sit.cor === 'vermelho' ? 'er' : sit.cor ? 'av' : prox.tipo === 'enviado' ? 'ok' : ''}`}>{sit.cor ? sit.texto : prox.tipo === 'enviado' ? 'Carta enviada' : 'Por enviar'}</span></span>}</td>
+            <td data-t="Próximo aumento">{!prox ? '—' : <span>{dataCurta(prox.inicio)} <span className={`et ${sit.cor === 'vermelho' ? 'er' : sit.cor ? 'av' : prox.tipo === 'enviado' ? 'ok' : ''}`}>{sit.cor ? sit.texto : prox.renda ? (prox.renda.data_carta ? 'Carta enviada' : 'Renda registada') : 'Por enviar'}</span></span>}</td>
             <td className="n" data-t="Nova renda">{prox ? euros(prox.valor) : '—'}</td>
           </tr>))}</tbody>
         <tfoot><tr><td colSpan={4}>Total mensal</td><td className="n" data-t="Atual">{euros(total)}</td><td /><td className="n" data-t="Depois dos aumentos">{euros(futuro)}</td></tr></tfoot>
