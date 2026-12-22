@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { apagarRenda, cancelarEntrada, guardarFracao, guardarRenda, novaRenda, novoContrato } from '@/app/acoes'
 import { CampoMes, ComecouAPagar } from '../../pagamento'
 import { Formulario } from '@/app/formulario'
+import { TextoEditavel } from '@/app/texto'
 import { lerDefinicoes } from '@/lib/bd'
 import { lerResumo } from '@/lib/resumo'
 import { aplicar, coefTexto, dataCurta, euros, hoje, mesAno, porConfirmar, type Arredondamento, type Contrato } from '@/lib/rendas'
@@ -33,7 +34,7 @@ function Historico({ c, modo, uid }: { c: Contrato; modo: Arredondamento; uid: n
             <td className="n" data-t="Renda"><div>{euros(r.valor)}{Math.abs(dif) > 1 && <div><span className="et av">Pela conta: {euros(certo!)}</span></div>}</div></td>
             <td className="n" data-t="Coeficiente">{r.coeficiente ? coefTexto(r.coeficiente) : '—'}</td>
             <td className="bloco">{r.data_carta && <>{dataCurta(r.data_carta)}<div className="suave peq">{r.registo}</div></>}</td>
-            <td className="notas peq bloco">{r.nota}</td>
+            <td className="peq bloco nota"><TextoEditavel campo="nota" id={r.id} valor={r.nota} nome={`Nota da renda de ${dataCurta(r.inicio)}`} vazio="Acrescentar nota" /></td>
             <td className="bloco"><div className="acoes"><Link className="botao sec mini" href={`/fracao/${uid}?renda=${r.id}`}>Editar</Link><Formulario acao={apagarRenda} botao="Apagar" classe="mau" mini confirmar={`Apagar a renda de € ${euros(r.valor)}, em vigor desde ${dataCurta(r.inicio)}? Não dá para desfazer.`}><input type="hidden" name="id" value={r.id} /></Formulario></div></td>
           </tr>)
       }).reverse()}</tbody>
@@ -128,9 +129,9 @@ export default async function Fracao({ params, searchParams }: Props) {
             <Dado nome="Início do contrato">{c.inicio && dataCurta(c.inicio)}</Dado>
             <Dado nome="Renegociação">{c.renegociacao && dataCurta(c.renegociacao)}</Dado>
             {c.fim && <Dado nome="Fim do contrato">{dataCurta(c.fim)}</Dado>}
-            <Dado nome="Morada para a carta"><span className="notas">{c.morada}</span></Dado>
+            <Dado nome="Morada para a carta"><TextoEditavel campo="morada" id={c.id} valor={c.morada} nome="Morada para a carta" vazio="Acrescentar morada" /></Dado>
             {prox?.renda && porConfirmar(prox.renda) && <div className="larga"><dt>Quando o inquilino pagar a nova renda, regista aqui o mês</dt><dd style={{ marginTop: 6 }}><ComecouAPagar r={prox.renda} /></dd></div>}
-            {c.notas && <div className="larga"><dt>Observações</dt><dd className="notas">{c.notas}</dd></div>}
+            <div className="larga"><dt>Observações</dt><dd><TextoEditavel campo="observacoes" id={c.id} valor={c.notas} nome="Observações" vazio="Acrescentar observações" /></dd></div>
           </dl>
         </div>
         <div className="cartao"><h2>Histórico de rendas</h2>
@@ -149,7 +150,7 @@ export default async function Fracao({ params, searchParams }: Props) {
         </div>
       </> : <div className="caixa">Esta fração está vaga.</div>}
 
-      {u.notas && <div className="cartao"><h2>Notas da fração</h2><p className="notas">{u.notas}</p></div>}
+      <div className="cartao"><h2>Notas da fração</h2><TextoEditavel campo="fracao" id={u.id} valor={u.notas} nome="Notas da fração" vazio="Acrescentar notas" /></div>
 
       {futuro && <div className="cartao"><h2>Entra a {dataCurta(futuro.inicio)}: {futuro.inquilino}</h2>
         <p>Renda inicial: € {futuro.rendas[0] ? euros(futuro.rendas[0].valor) : '—'}</p>

@@ -143,3 +143,7 @@ tr:is(.amarelo, .vermelho) .et:is(.av, .er) { background: var(--cor); color: #2b
 .tratar li.vermelho { background: var(--erro-f); color: var(--erro) }
 .legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; padding: 0; font-size: 14px; color: var(--suave) }
 .legenda li { display: flex; gap: 8px } .legenda li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 3px; background: var(--cor) }
+
+/* Texto que se edita no próprio sítio */
+.texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 8px } td.nota { min-width: 200px }
+button.lig { background: none; border: 0; padding: 4px 0; font-size: 14px; color: var(--azul); text-decoration: underline; text-underline-offset: 3px } button.lig:hover { background: none; color: var(--azul-escuro) }

@@ -133,6 +133,22 @@ export async function guardarRenda(_: Estado, f: FormData): Promise<Estado> {
   if (r?.ok) redirect(`/fracao/${Number(f.get('unidade_id'))}?guardado=1`)
   return r
 }
+/** Textos que se editam na própria página. Os nomes das colunas vêm só desta lista. */
+const TEXTOS: Record<string, string> = {
+  morada: 'update contratos set morada=$2 where id=$1 returning id',
+  observacoes: 'update contratos set notas=$2 where id=$1 returning id',
+  nota: 'update rendas set nota=$2 where id=$1 returning id',
+  fracao: 'update unidades set notas=$2 where id=$1 returning id',
+}
+export async function guardarTexto(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const campo = txt(f, 'campo')
+    if (!Object.hasOwn(TEXTOS, campo)) throw new Invalido('Pedido inválido.')
+    const [r] = await q(TEXTOS[campo], [id(f), txt(f, 'texto')])
+    if (!r) throw new Invalido('Já não existe. Atualiza a página.')
+    return 'Guardado.'
+  })
+}
 export async function comecouAPagar(_: Estado, f: FormData) {
   return fazer(async () => {
     const m = mes(f)
