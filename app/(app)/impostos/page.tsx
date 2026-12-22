@@ -1,29 +1,22 @@
 import Link from 'next/link'
 import { apagarImposto, editarImposto, pagarImposto } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
-import { lerDespesas, lerImpostos, lerUnidades } from '@/lib/bd'
+import { lerImpostos } from '@/lib/bd'
 import { MAX_ANEXO } from '@/lib/despesas'
-import { rendasDoAno, situacaoImposto, TIPOS_IMPOSTO } from '@/lib/impostos'
+import { situacaoImposto, TIPOS_IMPOSTO } from '@/lib/impostos'
 import { dataCurta, euros, hoje } from '@/lib/rendas'
 import { NovoImposto } from './novo'
 
 const soma = (v: number[]) => v.reduce((s, x) => s + Math.round(x * 100), 0) / 100
 
 export default async function Impostos({ searchParams }: { searchParams: Promise<{ ano?: string; editar?: string }> }) {
-  const [{ ano: pedido, editar }, todos, despesas, us] = await Promise.all([searchParams, lerImpostos(), lerDespesas(), lerUnidades()])
+  const [{ ano: pedido, editar }, todos] = await Promise.all([searchParams, lerImpostos()])
   const dia = hoje(), atual = Number(dia.slice(0, 4))
   const ano = /^20\d{2}$/.test(pedido ?? '') ? Number(pedido) : atual
   const doAno = (a: number) => todos.filter(i => i.prazo.startsWith(`${a}-`))
   const anos = [...new Set([atual + 1, atual, ano, ...todos.map(i => Number(i.prazo.slice(0, 4)))])].sort((a, b) => b - a)
   const linhas = doAno(ano)
   const falta = soma(linhas.filter(i => !i.pago_em && i.valor > 0).map(i => i.valor))
-
-  // O IRS entregue num ano é sobre o que se recebeu no ano anterior.
-  const base = ano - 1
-  const fracoes = us.map(u => ({ nome: u.nome, ...rendasDoAno(u, base, dia), despesas: soma(despesas.filter(d => d.onde === u.nome && d.data.startsWith(`${base}-`)).map(d => d.valor)) }))
-  const nomes = new Set(us.map(u => u.nome))
-  const gerais = soma(despesas.filter(d => !nomes.has(d.onde) && d.data.startsWith(`${base}-`)).map(d => d.valor))
-  const pagos = soma(todos.filter(i => ['IMI', 'AIMI', 'Imposto do Selo'].includes(i.tipo) && i.pago_em?.startsWith(`${base}-`)).map(i => i.valor))
 
   return (
     <>
@@ -81,19 +74,6 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
           <div><dt>AIMI</dt><dd>setembro</dd></div>
         </dl>
         <p className="suave peq" style={{ margin: '14px 0 0' }}>A data certa é sempre a da nota de cobrança das Finanças, que pode mudar por causa de fins de semana.</p></div>
-
-      <div className="cartao"><h2>Rendas e despesas de {base}, para o IRS a entregar em {ano}</h2>
-        <p className="suave">{base === atual ? `Conta até hoje, porque ${base} ainda não acabou. ` : ''}Estimativa feita com a renda em vigor em cada mês. Confirma com os recibos e com o que entrou no banco.</p>
-        <div className="rolar"><table>
-          <thead><tr><th>Fração</th><th className="n">Meses com renda</th><th className="n">Rendas</th><th className="n">Despesas da fração</th></tr></thead>
-          <tbody>{fracoes.map(f => <tr key={f.nome}><td className="titulo">{f.nome}</td><td className="n" data-t="Meses com renda">{f.meses}</td><td className="n" data-t="Rendas">{euros(f.total)}</td><td className="n" data-t="Despesas">{f.despesas ? euros(f.despesas) : '—'}</td></tr>)}</tbody>
-          <tfoot><tr><td colSpan={2}>Total</td><td className="n" data-t="Rendas">{euros(soma(fracoes.map(f => f.total)))}</td><td className="n" data-t="Despesas">{euros(soma(fracoes.map(f => f.despesas)))}</td></tr></tfoot>
-        </table></div>
-        <dl className="porandar" style={{ marginTop: 14 }}>
-          <div><dt>Despesas gerais do prédio em {base}</dt><dd>€ {euros(gerais)}</dd></div>
-          <div><dt>IMI, AIMI e Selo pagos em {base}</dt><dd>€ {euros(pagos)}</dd></div>
-        </dl>
-        <p className="suave peq" style={{ margin: '14px 0 0' }}>Nem todas as despesas contam para o IRS. Confirma com um contabilista ou com as Finanças.</p></div>
     </>
   )
 }

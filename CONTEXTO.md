@@ -33,7 +33,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - **Rendas** (`/rendas`): tabela geral.
 - **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio e "Começou a pagar".
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
-- **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos, anexos e resumo para o IRS.
+- **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos.
 - **Definições** (`/definicoes`): dados do senhorio e cópia de segurança.
 
 ## Ficheiros principais
@@ -81,7 +81,6 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - Agrupam-se pelo ano em que se **pagam** (`prazo`); `ano` é aquele a que respeitam. O IMI e o IRS pagam-se no ano seguinte.
 - IMI: até 100 €, maio; até 500 €, maio e novembro; acima, maio, agosto e novembro. IRS até 31 de agosto, AIMI em setembro.
 - Amarelo a 30 dias do prazo, vermelho depois dele, verde quando pago. Valor negativo é reembolso.
-- O resumo para o IRS é uma estimativa com a renda em vigor em cada mês; não diz que despesas são dedutíveis.
 - As prestações partilham o mesmo anexo, que só se apaga quando mais nada o usa.
 
 ## Dados pessoais
