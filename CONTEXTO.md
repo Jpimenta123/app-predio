@@ -1,0 +1,104 @@
+# Contexto do projeto
+
+Resumo para retomar o trabalho, por uma pessoa ou pelo Claude. Atualizado a 22/12/2026.
+Não contém palavras-passe nem dados de inquilinos, e deve continuar assim.
+
+## O que é
+
+Site privado que substitui o Excel de gestão de um prédio em Cova da Piedade (Almada): 16 frações (8 andares, 2 lojas, 6 garagens), inquilinos, rendas, aumentos anuais com carta em Word, e despesas.
+
+A dona do prédio não é programadora. Falar com ela em português de Portugal, por "tu" e sem termos técnicos.
+
+## Onde está
+
+| O quê | Onde |
+|---|---|
+| Site | https://app-predio-sepia.vercel.app (`app-predio.vercel.app` é de outra pessoa) |
+| Código | https://github.com/Jpimenta123/app-predio (privado); um push para `main` publica sozinho |
+| Base de dados | Neon Postgres `neon-cerulean-ladder`, em Frankfurt, ligada pelo Vercel |
+| Alojamento | Vercel, região `fra1` (`vercel.json`) |
+
+Usar sempre as contas **pessoais** de GitHub e Vercel, nunca as do trabalho.
+
+Variáveis de ambiente: `APP_PASSWORD`, `SESSION_SECRET` e a ligação à base de dados. No Vercel esta chama-se `TESTDATABASE_DATABASE_URL`, e o código aceita os dois nomes.
+
+## Tecnologia
+
+Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 19, TypeScript, `pg` online e PGlite no computador, `docx` para as cartas, `fflate` + `pdfjs-dist` + `jsqr` para ler despesas. Antes de mexer em Next.js, ler `AGENTS.md`.
+
+## Páginas
+
+- **Prédio** (`/`): desenho do prédio, total das rendas e lista "A tratar".
+- **Fração** (`/fracao/[id]`): dados, histórico, novo inquilino. Morada e notas editam-se no próprio sítio.
+- **Rendas** (`/rendas`): tabela geral.
+- **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio e "Começou a pagar".
+- **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
+- **Definições** (`/definicoes`): dados do senhorio e cópia de segurança.
+
+## Ficheiros principais
+
+- `lib/rendas.ts`: regras das rendas, prazos e cores. Sem base de dados, para se poder testar.
+- `lib/despesas.ts`: leitura de valores, datas, código QR, tabelas e andar. Também sem base de dados.
+- `lib/bd.ts`: tabelas (criadas e atualizadas sozinhas no arranque), leitura, exportar e importar.
+- `lib/resumo.ts`, `lib/lote.ts`: juntam os dados para as páginas.
+- `lib/carta.ts`, `lib/coeficiente.ts`: texto e Word da carta; procura do coeficiente na net.
+- `lib/planta.ts`: lugar de cada fração no desenho, a partir do nome ("2º Dto", "Garagem 1").
+- `app/acoes.ts`: tudo o que grava dados. Todas as ações confirmam a sessão.
+- `app/(app)/despesas/ler.ts`: abre ZIP, PDF, fotografias, Excel e CSV no browser.
+
+## Regras importantes
+
+**Aumentos** (art. 1077.º do Código Civil)
+- Um ano desde a última renda, e a carta tem de chegar 30 dias antes.
+- Uma carta atrasada empurra o aumento para o primeiro mês que cumpre o prazo.
+- Arredonda ao cêntimo mais próximo, como no Excel; em Definições pode mudar-se para o cêntimo acima (art. 25.º do NRAU).
+- Coeficiente de 2027: 1,0256 (Aviso n.º 24199/2026/2, DR n.º 191 de 01/10/2026).
+- Só se prepara um ano depois de registado o anterior.
+
+**Pagamento da nova renda**
+- Um aumento com carta só passa a renda atual depois de "Começou a pagar" (`rendas.pago_desde`).
+- Rendas postas à mão, sem data de carta, contam logo na data de início.
+
+**Cores** (`situacao` em `lib/rendas.ts`)
+
+| Cor | Carta por enviar | Carta enviada |
+|---|---|---|
+| Amarelo | 45 dias ou menos para o prazo | Do mês anterior ao aumento até ao dia 8 do mês do aumento |
+| Vermelho | Já não chega a tempo | A partir do dia 9 |
+| Verde | – | Pagamento confirmado |
+
+**Despesas**
+- Lê primeiro o código QR das faturas portuguesas (campos F = data, O = total) e só depois o texto. As notas de crédito ficam negativas.
+- Nada é gravado sem a pessoa confirmar a lista. As repetidas são detetadas pela marca (SHA-256) do ficheiro.
+- `despesas.onde` guarda o **nome** da fração, porque repor uma cópia cria ids novos. Mudar o nome da fração atualiza as despesas.
+- Anexos até 4 MB, na tabela `anexos`, por causa do limite de 4,5 MB do Vercel.
+- A cópia de segurança leva as despesas, mas não os ficheiros. Repor uma cópia não apaga os anexos.
+
+## Dados pessoais
+
+`dados/`, os `.xlsx`, os `.docx` e `.env.local` estão fora do git. O Excel e o Word originais só se leem, nunca se alteram. Nos testes e exemplos, usar dados inventados.
+
+## Trabalhar no código
+
+```
+npm run dev         # http://localhost:3000, com dados em dados/bd
+npm test            # 18 testes
+npm run typecheck
+npm run build
+```
+
+Para testar sem tocar nos dados, usar outra pasta de base de dados: `BD_LOCAL=<pasta> npx next start -p 3001`.
+Depois do push, confirmar que o site mudou e que as páginas sem sessão vão para `/login`.
+
+O git global deste computador tem `http.sslVerify=false`; neste repositório está ligado (`true`) e deve ficar assim.
+
+## Por confirmar com a dona
+
+- Garagem 2 e Garagem 6: as cartas de 2027 têm de estar marcadas como enviadas com a data verdadeira (03/12/2026 no Word) e chegar até 02/01/2027.
+- Outras cartas já marcadas: ver se a data é a do envio, porque o site sugere o dia de hoje. A da Garagem 5 ficou com 22/12/2026.
+- 2º Dto: o aumento é em abril (carta) ou em junho (Excel)?
+- A leitura de despesas só foi testada com faturas inventadas.
+
+## Ideias por fazer
+
+Cópias de segurança automáticas (com anexos), recuperar rendas apagadas, lembretes por email, registo dos pagamentos mensais, marcar várias cartas de uma vez, guardar a carta tal como foi enviada, base de dados separada para as versões de teste do Vercel.

@@ -24,7 +24,10 @@ As tabelas são criadas sozinhas na primeira visita.
 1. Em outubro, abrir "Aumentos e cartas" e procurar o coeficiente do ano seguinte.
 2. Confirmar os dados do Diário da República e guardar.
 3. Descarregar as cartas, assinar e enviar registadas com aviso de receção.
-4. Marcar cada uma como enviada. A nova renda entra em vigor sozinha na data certa.
+4. Marcar cada uma como enviada, com a data verdadeira.
+5. Quando o inquilino pagar a nova renda, carregar em "Começou a pagar" e escolher o mês. Só então passa a ser a renda atual.
+
+O contexto completo do projeto está em [CONTEXTO.md](CONTEXTO.md).
 
 ## Testes
 
