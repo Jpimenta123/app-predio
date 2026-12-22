@@ -36,7 +36,8 @@ export default async function Predio() {
   const rc = com.filter(x => x.onde.zona === 'rc')
   const garagens = com.filter(x => x.onde.zona === 'garagem').sort((a, b) => a.l.u.nome.localeCompare(b.l.u.nome, 'pt', { numeric: true }))
   const urgentes = linhas.filter(l => l.urgente), confirmar = linhas.filter(l => l.confirmar)
-  const contas = balanco(unidades, despesas, impostos, dia)
+  // A dona só quer ver as contas a partir de 2026.
+  const contas = balanco(unidades, despesas, impostos, dia).filter(b => b.ano >= 2026)
   const aPagar = impostos.map(i => ({ i, sit: situacaoImposto(i, dia) })).filter(x => x.sit.cor === 'amarelo' || x.sit.cor === 'vermelho')
 
   return (

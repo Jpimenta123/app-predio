@@ -28,7 +28,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ## Páginas
 
-- **Prédio** (`/`): desenho do prédio, total das rendas, "Contas por ano" (rendas menos despesas e impostos pagos) e lista "A tratar".
+- **Prédio** (`/`): desenho do prédio, total das rendas, "Contas por ano" (rendas menos despesas e impostos pagos, só a partir de 2026) e lista "A tratar".
 - **Fração** (`/fracao/[id]`): dados, histórico, novo inquilino. Morada e notas editam-se no próprio sítio.
 - **Rendas** (`/rendas`): tabela geral.
 - **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio e "Começou a pagar".

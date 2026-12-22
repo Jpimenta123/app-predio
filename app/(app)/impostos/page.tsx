@@ -14,7 +14,7 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
   const dia = hoje(), atual = Number(dia.slice(0, 4))
   const ano = /^20\d{2}$/.test(pedido ?? '') ? Number(pedido) : atual
   const doAno = (a: number) => todos.filter(i => i.prazo.startsWith(`${a}-`))
-  const anos = [...new Set([atual + 1, atual, atual - 1, ano, ...todos.map(i => Number(i.prazo.slice(0, 4)))])].sort((a, b) => b - a)
+  const anos = [...new Set([atual + 1, atual, ano, ...todos.map(i => Number(i.prazo.slice(0, 4)))])].sort((a, b) => b - a)
   const linhas = doAno(ano)
   const falta = soma(linhas.filter(i => !i.pago_em && i.valor > 0).map(i => i.valor))
 
