@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q, tx, type Consulta } from '@/lib/bd'
 import { procurarCoeficiente } from '@/lib/coeficiente'
 import { lerValor, MAX_ANEXO, tipoReal } from '@/lib/despesas'
+import { TIPOS_IMPOSTO } from '@/lib/impostos'
 import { exigirSessao } from '@/lib/entrada'
 import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero, type Arredondamento } from '@/lib/rendas'
 import { COOKIE, criarSessao, DURACAO, palavraCerta } from '@/lib/sessao'
@@ -208,21 +209,24 @@ async function camposDespesa(f: FormData) {
   const valor = lerValor(txt(f, 'valor'))
   if (!valor || Math.abs(valor) > 9999999) throw new Invalido('O valor não é válido.')
   const campos = [dataObrig(f, 'data', 'data'), obrig(f, 'descricao', 'descrição').slice(0, 200), obrig(f, 'onde', 'andar').slice(0, 100), valor.toFixed(2)]
+  return { campos, anexo: await lerAnexo(f) }
+}
+async function lerAnexo(f: FormData) {
   const fich = f.get('anexo')
-  if (!(fich instanceof File) || !fich.size) return { campos, anexo: null }
+  if (!(fich instanceof File) || !fich.size) return null
   if (fich.size > MAX_ANEXO) throw new Invalido('O anexo tem mais de 4 MB.')
   const dados = Buffer.from(await fich.arrayBuffer()), tipo = tipoReal(dados)
   if (!tipo) throw new Invalido('O anexo tem de ser PDF, JPG ou PNG.')
   // As fotografias chegam reduzidas; a marca que vem do browser é a do ficheiro original.
   const m = txt(f, 'marca'), marca = /^[0-9a-f]{64}$/.test(m) ? m : createHash('sha256').update(dados).digest('hex')
-  return { campos, anexo: { marca, nome: fich.name.slice(0, 200), tipo, dados } }
+  return { marca, nome: fich.name.slice(0, 200), tipo, dados }
 }
-type AnexoNovo = Awaited<ReturnType<typeof camposDespesa>>['anexo']
+type AnexoNovo = Awaited<ReturnType<typeof lerAnexo>>
 const guardarAnexo = async (q: Consulta, a: AnexoNovo) => {
   if (a) await q('insert into anexos (marca, nome, tipo, dados) values ($1,$2,$3,$4) on conflict (marca) do nothing', [a.marca, a.nome, a.tipo, a.dados])
 }
 const limparAnexo = (q: Consulta, marca?: string | null) =>
-  q('delete from anexos where marca=$1 and not exists (select 1 from despesas where anexo=$1)', [marca ?? ''])
+  q('delete from anexos where marca=$1 and not exists (select 1 from despesas where anexo=$1) and not exists (select 1 from impostos where anexo=$1)', [marca ?? ''])
 
 export async function guardarDespesa(_: Estado, f: FormData) {
   return fazer(async () => {
@@ -256,6 +260,68 @@ export async function apagarDespesa(_: Estado, f: FormData) {
       await limparAnexo(q, d?.anexo)
     })
     return 'Apagada.'
+  })
+}
+
+const camposImposto = (f: FormData) => {
+  const tipo = txt(f, 'tipo'), ano = Number(txt(f, 'ano')), pago = data(f, 'pago_em', 'data de pagamento')
+  if (!TIPOS_IMPOSTO.includes(tipo)) throw new Invalido('Escolhe o imposto.')
+  if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) throw new Invalido('O ano não é válido.')
+  if (pago && pago > hoje()) throw new Invalido('A data de pagamento ainda não chegou.')
+  return { tipo, ano, pago, descricao: txt(f, 'descricao').slice(0, 200) }
+}
+const valorImposto = (s: unknown) => {
+  const v = lerValor(String(s ?? ''))
+  if (!v || Math.abs(v) > 9999999) throw new Invalido('O valor não é válido.')
+  return v.toFixed(2)
+}
+/** Guarda um imposto, com uma linha por prestação. */
+export async function guardarImposto(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const c = camposImposto(f), anexo = await lerAnexo(f), prazos = f.getAll('prazo').map(String)
+    const linhas = f.getAll('valor').map((v, i) => ({ valor: valorImposto(v), prazo: prazos[i] ?? '' }))
+    if (!linhas.length || linhas.length > 3) throw new Invalido('Pedido inválido.')
+    if (linhas.some(l => !dataValida(l.prazo))) throw new Invalido('Falta a data de pagamento.')
+    await tx(async q => {
+      await guardarAnexo(q, anexo)
+      for (const [i, l] of linhas.entries()) {
+        const parte = linhas.length > 1 ? `${i + 1}.ª prestação${c.descricao && `, ${c.descricao}`}` : c.descricao
+        await q('insert into impostos (tipo, ano, descricao, valor, prazo, pago_em, anexo) values ($1,$2,$3,$4,$5,$6,$7)', [c.tipo, c.ano, parte, l.valor, l.prazo, c.pago, anexo?.marca ?? null])
+      }
+    })
+    return linhas.length > 1 ? `${linhas.length} prestações guardadas.` : 'Imposto guardado.'
+  })
+}
+export async function editarImposto(_: Estado, f: FormData): Promise<Estado> {
+  const r = await fazer(async () => {
+    const iid = id(f), c = camposImposto(f), v = valorImposto(f.get('valor')), prazo = dataObrig(f, 'prazo', 'data de pagamento'), anexo = await lerAnexo(f)
+    await tx(async q => {
+      const [antes] = await q('select anexo from impostos where id=$1', [iid])
+      if (!antes) throw new Invalido('Este imposto já não existe.')
+      await guardarAnexo(q, anexo)
+      await q('update impostos set tipo=$2, ano=$3, descricao=$4, valor=$5, prazo=$6, pago_em=$7, anexo=coalesce($8, anexo) where id=$1', [iid, c.tipo, c.ano, c.descricao, v, prazo, c.pago, anexo?.marca ?? null])
+      if (anexo) await limparAnexo(q, antes.anexo)
+    })
+    return 'ok'
+  })
+  if (r?.ok) redirect(`/impostos?ano=${txt(f, 'prazo').slice(0, 4)}`)
+  return r
+}
+export async function pagarImposto(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const d = dataObrig(f, 'pago_em', 'data de pagamento')
+    if (d > hoje()) throw new Invalido('Essa data ainda não chegou.')
+    await q('update impostos set pago_em=$2 where id=$1', [id(f), d])
+    return 'Registado.'
+  })
+}
+export async function apagarImposto(_: Estado, f: FormData) {
+  return fazer(async () => {
+    await tx(async q => {
+      const [i] = await q('delete from impostos where id=$1 returning anexo', [id(f)])
+      await limparAnexo(q, i?.anexo)
+    })
+    return 'Apagado.'
   })
 }
 

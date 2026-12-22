@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ComecouAPagar } from './pagamento'
+import { lerImpostos } from '@/lib/bd'
+import { situacaoImposto } from '@/lib/impostos'
 import { lugar } from '@/lib/planta'
 import { dataCurta, euros } from '@/lib/rendas'
 import { lerResumo, type Linha } from '@/lib/resumo'
@@ -22,7 +24,7 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
 }
 
 export default async function Predio() {
-  const { linhas, total, futuro, vagas } = await lerResumo()
+  const [{ dia, linhas, total, futuro, vagas }, impostos] = await Promise.all([lerResumo(), lerImpostos()])
   if (!linhas.length) return (
     <div className="cartao"><h2>Ainda não há dados</h2>
       <p>Vai a <Link href="/definicoes">Definições</Link> e carrega o ficheiro com os dados do prédio.</p></div>
@@ -33,6 +35,7 @@ export default async function Predio() {
   const rc = com.filter(x => x.onde.zona === 'rc')
   const garagens = com.filter(x => x.onde.zona === 'garagem').sort((a, b) => a.l.u.nome.localeCompare(b.l.u.nome, 'pt', { numeric: true }))
   const urgentes = linhas.filter(l => l.urgente), confirmar = linhas.filter(l => l.confirmar)
+  const aPagar = impostos.map(i => ({ i, sit: situacaoImposto(i, dia) })).filter(x => x.sit.cor === 'amarelo' || x.sit.cor === 'vermelho')
 
   return (
     <>
@@ -46,12 +49,15 @@ export default async function Predio() {
             {confirmar.length > 0 && <ul>{confirmar.map(l => (
               <li key={l.u.id} className={l.sit.cor}><b>{l.u.nome}</b><span>{l.sit.cor === 'vermelho' && 'Pagamento em atraso. '}Já paga a nova renda de € {euros(l.prox!.valor)}?</span><ComecouAPagar r={l.prox!.renda!} /></li>
             ))}</ul>}
+            {aPagar.length > 0 && <ul>{aPagar.map(({ i, sit }) => (
+              <li key={i.id} className={sit.cor}><b>{i.tipo === 'Outro' && i.descricao ? i.descricao : `${i.tipo} de ${i.ano}`}</b><span>{sit.cor === 'vermelho' && 'O prazo passou. '}€ {euros(i.valor)} até {dataCurta(i.prazo)}. <Link href={`/impostos?ano=${i.prazo.slice(0, 4)}`}>Ver</Link></span></li>
+            ))}</ul>}
             {urgentes.length ? <>
               <ul>{urgentes.map(l => (
                 <li key={l.u.id} className={l.sit.cor}><b>{l.u.nome}</b><span>{l.sit.cor === 'vermelho' && 'O prazo habitual passou. '}Carta tem de chegar até {dataCurta(l.prox!.limite)}</span></li>
               ))}</ul>
               <Link className="botao" href={`/aumentos?ano=${urgentes[0].prox!.inicio.slice(0, 4)}`}>Tratar das cartas</Link>
-            </> : confirmar.length === 0 && <p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p>}
+            </> : confirmar.length === 0 && aPagar.length === 0 && <p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p>}
           </div>
         </aside>
         <div className="predio">

@@ -7,6 +7,7 @@ const PAGINAS = [
   { para: '/rendas', nome: 'Rendas' },
   { para: '/aumentos', nome: 'Aumentos e cartas', tambem: '/cartas' },
   { para: '/despesas', nome: 'Despesas' },
+  { para: '/impostos', nome: 'Impostos' },
   { para: '/definicoes', nome: 'Definições' },
 ]
 

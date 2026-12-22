@@ -1,6 +1,7 @@
 import 'server-only'
 import type { Definicoes } from './carta'
 import type { Despesa } from './despesas'
+import type { Imposto } from './impostos'
 import type { Coeficiente, Unidade } from './rendas'
 
 type Linha = Record<string, any>
@@ -31,6 +32,9 @@ const ESQUEMA = [
     valor numeric(10,2) not null check (valor <> 0), anexo text)`,
   // A marca identifica o ficheiro original, para não se anexar duas vezes o mesmo.
   `create table if not exists anexos (marca text primary key, nome text not null, tipo text not null, dados bytea not null)`,
+  `create table if not exists impostos (
+    id serial primary key, tipo text not null, ano int not null, descricao text not null default '',
+    valor numeric(10,2) not null check (valor <> 0), prazo date not null, pago_em date, anexo text)`,
   // Correção de um nome que vinha incompleto do Excel.
   `update unidades set nome = 'Garagem 6' where nome = 'Garagem' and codigo = '5275F'`,
 ]
@@ -119,10 +123,16 @@ export async function lerDespesas(): Promise<Despesa[]> {
   return r.map(d => ({ ...d, valor: Number(d.valor) })) as Despesa[]
 }
 
-/** Os ficheiros anexados não vão na cópia; as despesas sim. */
+export async function lerImpostos(): Promise<Imposto[]> {
+  const r = await q(`select i.id, i.tipo, i.ano, i.descricao, i.valor::text, i.prazo::text, i.pago_em::text, i.anexo, a.nome as ficheiro
+    from impostos i left join anexos a on a.marca = i.anexo order by i.prazo, i.id`)
+  return r.map(i => ({ ...i, valor: Number(i.valor) })) as Imposto[]
+}
+
+/** Os ficheiros anexados não vão na cópia; as despesas e os impostos sim. */
 export async function exportar() {
-  const [unidades, coeficientes, definicoes, despesas] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes(), lerDespesas()])
-  return { versao: 1, unidades, coeficientes, definicoes, despesas }
+  const [unidades, coeficientes, definicoes, despesas, impostos] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes(), lerDespesas(), lerImpostos()])
+  return { versao: 1, unidades, coeficientes, definicoes, despesas, impostos }
 }
 
 /** Substitui tudo pelo conteúdo da cópia. Se algo falhar, fica tudo como estava. */
@@ -153,11 +163,18 @@ export async function importar(d: any) {
       await q('insert into coeficientes (ano, valor, aviso, data_aviso, dr_numero, data_dr) values ($1,$2,$3,$4,$5,$6)',
         [k.ano, k.valor, k.aviso ?? '', k.data_aviso ?? null, k.dr_numero ?? '', k.data_dr ?? null])
     }
-    // As cópias antigas não têm despesas: nesse caso ficam as que estão no site. Os anexos nunca são apagados aqui.
+    // As cópias antigas não têm despesas nem impostos: nesse caso ficam as que estão no site. Os anexos nunca são apagados aqui.
     if (Array.isArray(d.despesas)) {
       await q('delete from despesas')
       for (const x of [...d.despesas].reverse()) {
         await q('insert into despesas (data, descricao, onde, valor, anexo) values ($1,$2,$3,$4,$5)', [x.data, x.descricao, x.onde, x.valor, x.anexo ?? null])
+      }
+    }
+    if (Array.isArray(d.impostos)) {
+      await q('delete from impostos')
+      for (const x of d.impostos) {
+        await q('insert into impostos (tipo, ano, descricao, valor, prazo, pago_em, anexo) values ($1,$2,$3,$4,$5,$6,$7)',
+          [x.tipo, x.ano, x.descricao ?? '', x.valor, x.prazo, x.pago_em ?? null, x.anexo ?? null])
       }
     }
     for (const chave of Object.keys(DEFINICOES_VAZIAS)) {

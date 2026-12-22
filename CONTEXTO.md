@@ -33,12 +33,14 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - **Rendas** (`/rendas`): tabela geral.
 - **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio e "Começou a pagar".
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
+- **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos, anexos e resumo para o IRS.
 - **Definições** (`/definicoes`): dados do senhorio e cópia de segurança.
 
 ## Ficheiros principais
 
 - `lib/rendas.ts`: regras das rendas, prazos e cores. Sem base de dados, para se poder testar.
 - `lib/despesas.ts`: leitura de valores, datas, código QR, tabelas e andar. Também sem base de dados.
+- `lib/impostos.ts`: prestações do IMI, prazos, cores e rendas do ano.
 - `lib/bd.ts`: tabelas (criadas e atualizadas sozinhas no arranque), leitura, exportar e importar.
 - `lib/resumo.ts`, `lib/lote.ts`: juntam os dados para as páginas.
 - `lib/carta.ts`, `lib/coeficiente.ts`: texto e Word da carta; procura do coeficiente na net.
@@ -72,7 +74,14 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - Nada é gravado sem a pessoa confirmar a lista. As repetidas são detetadas pela marca (SHA-256) do ficheiro.
 - `despesas.onde` guarda o **nome** da fração, porque repor uma cópia cria ids novos. Mudar o nome da fração atualiza as despesas.
 - Anexos até 4 MB, na tabela `anexos`, por causa do limite de 4,5 MB do Vercel.
-- A cópia de segurança leva as despesas, mas não os ficheiros. Repor uma cópia não apaga os anexos.
+- A cópia de segurança leva as despesas e os impostos, mas não os ficheiros. Repor uma cópia não apaga os anexos.
+
+**Impostos**
+- Agrupam-se pelo ano em que se **pagam** (`prazo`); `ano` é aquele a que respeitam. O IMI e o IRS pagam-se no ano seguinte.
+- IMI: até 100 €, maio; até 500 €, maio e novembro; acima, maio, agosto e novembro. IRS até 31 de agosto, AIMI em setembro.
+- Amarelo a 30 dias do prazo, vermelho depois dele, verde quando pago. Valor negativo é reembolso.
+- O resumo para o IRS é uma estimativa com a renda em vigor em cada mês; não diz que despesas são dedutíveis.
+- As prestações partilham o mesmo anexo, que só se apaga quando mais nada o usa.
 
 ## Dados pessoais
 
@@ -82,7 +91,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ```
 npm run dev         # http://localhost:3000, com dados em dados/bd
-npm test            # 18 testes
+npm test            # 21 testes
 npm run typecheck
 npm run build
 ```
