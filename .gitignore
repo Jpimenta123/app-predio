@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+
+# Dados pessoais dos inquilinos: nunca vão para o git
+/dados/
+*.xlsx
+*.docx

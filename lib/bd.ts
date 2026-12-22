@@ -1,0 +1,143 @@
+import 'server-only'
+import type { Definicoes } from './carta'
+import type { Coeficiente, Unidade } from './rendas'
+
+type Linha = Record<string, any>
+export type Consulta = (sql: string, params?: unknown[]) => Promise<Linha[]>
+type BD = { q: Consulta; tx: <T>(f: (q: Consulta) => Promise<T>) => Promise<T> }
+
+const ESQUEMA = [
+  `create table if not exists unidades (
+    id serial primary key, letra text not null default '', codigo text not null default '',
+    nome text not null, ordem int not null default 0, notas text not null default '')`,
+  `create table if not exists contratos (
+    id serial primary key, unidade_id int not null references unidades(id) on delete cascade,
+    inquilino text not null, tratamento text not null default 'Ex.mo Senhor', saudacao text not null default 'Exmo. Senhor,',
+    morada text not null default '', inicio date, renegociacao date, fim date, notas text not null default '')`,
+  `create table if not exists rendas (
+    id serial primary key, contrato_id int not null references contratos(id) on delete cascade,
+    inicio date not null, valor numeric(10,2) not null check (valor > 0), coeficiente numeric(6,4),
+    nota text not null default '', data_carta date, registo text not null default '', unique (contrato_id, inicio))`,
+  `create table if not exists coeficientes (
+    ano int primary key, valor numeric(6,4) not null, aviso text not null default '', data_aviso date,
+    dr_numero text not null default '', data_dr date)`,
+  `create table if not exists definicoes (chave text primary key, valor text not null)`,
+  `create table if not exists tentativas (ip text not null, quando timestamptz not null default now())`,
+]
+
+async function abrir(): Promise<BD> {
+  const url = process.env.DATABASE_URL
+  let bd: BD
+  if (url) {
+    const { Pool } = await import('pg')
+    const pool = new Pool({ connectionString: url, max: 3 })
+    bd = {
+      q: async (s, p) => (await pool.query(s, p as any[])).rows,
+      tx: async f => {
+        const c = await pool.connect()
+        try {
+          await c.query('begin')
+          const r = await f(async (s, p) => (await c.query(s, p as any[])).rows)
+          await c.query('commit')
+          return r
+        } catch (e) {
+          await c.query('rollback')
+          throw e
+        } finally {
+          c.release()
+        }
+      },
+    }
+  } else {
+    if (process.env.VERCEL) throw new Error('Falta a variável DATABASE_URL no Vercel')
+    const { PGlite } = await import('@electric-sql/pglite')
+    const { mkdirSync } = await import('node:fs')
+    const pasta = process.env.BD_LOCAL ?? 'dados/bd'
+    mkdirSync(pasta, { recursive: true })
+    const pg = await PGlite.create(pasta)
+    bd = {
+      q: async (s, p) => (await pg.query<Linha>(s, p)).rows,
+      tx: f => pg.transaction(t => f(async (s, p) => (await t.query<Linha>(s, p)).rows)) as any,
+    }
+  }
+  for (const s of ESQUEMA) await bd.q(s)
+  return bd
+}
+
+const g = globalThis as unknown as { __bd?: Promise<BD> }
+function ligar() {
+  g.__bd ??= abrir().catch(e => { g.__bd = undefined; throw e })
+  return g.__bd
+}
+export const q: Consulta = async (s, p) => (await ligar()).q(s, p)
+export const tx = async <T,>(f: (q: Consulta) => Promise<T>) => (await ligar()).tx(f)
+
+const num = (v: any) => (v === null ? null : Number(v))
+
+export async function lerUnidades(): Promise<Unidade[]> {
+  const [us, cs, rs] = await Promise.all([
+    q('select * from unidades order by ordem, id'),
+    q(`select id, unidade_id, inquilino, tratamento, saudacao, morada, notas, inicio::text, renegociacao::text, fim::text
+       from contratos order by coalesce(fim, '9999-12-31') desc, id desc`),
+    q(`select id, contrato_id, inicio::text, valor::text, coeficiente::text, nota, data_carta::text, registo from rendas order by inicio`),
+  ])
+  return us.map(u => ({
+    ...u,
+    contratos: cs.filter(c => c.unidade_id === u.id).map(c => ({
+      ...c,
+      rendas: rs.filter(r => r.contrato_id === c.id).map(({ contrato_id, ...r }) => ({ ...r, valor: Number(r.valor), coeficiente: num(r.coeficiente) })),
+    })),
+  })) as Unidade[]
+}
+
+export async function lerCoeficientes(): Promise<Coeficiente[]> {
+  const r = await q('select ano, valor::text, aviso, data_aviso::text, dr_numero, data_dr::text from coeficientes order by ano desc')
+  return r.map(c => ({ ...c, valor: Number(c.valor) })) as Coeficiente[]
+}
+
+export const DEFINICOES_VAZIAS: Definicoes = { senhorio: '', senhorio_morada: '', local: '', predio: '', arredondamento: 'proximo' }
+
+export async function lerDefinicoes(): Promise<Definicoes> {
+  const r = await q('select chave, valor from definicoes')
+  return { ...DEFINICOES_VAZIAS, ...Object.fromEntries(r.map(x => [x.chave, x.valor])) }
+}
+
+export async function exportar() {
+  const [unidades, coeficientes, definicoes] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
+  return { versao: 1, unidades, coeficientes, definicoes }
+}
+
+/** Substitui tudo pelo conteúdo da cópia. Se algo falhar, fica tudo como estava. */
+export async function importar(d: any) {
+  if (d?.versao !== 1 || !Array.isArray(d.unidades) || !d.unidades.length || !Array.isArray(d.coeficientes)) {
+    throw new Error('Este ficheiro não é uma cópia de segurança deste site.')
+  }
+  await tx(async q => {
+    await q('delete from unidades')
+    await q('delete from coeficientes')
+    await q('delete from definicoes')
+    for (const u of d.unidades) {
+      const [{ id: uid }] = await q('insert into unidades (letra, codigo, nome, ordem, notas) values ($1,$2,$3,$4,$5) returning id',
+        [u.letra, u.codigo, u.nome, u.ordem, u.notas ?? ''])
+      // Do mais antigo para o mais recente, para manter a ordem.
+      for (const c of [...u.contratos].reverse()) {
+        const [{ id: cid }] = await q(
+          `insert into contratos (unidade_id, inquilino, tratamento, saudacao, morada, inicio, renegociacao, fim, notas)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+          [uid, c.inquilino, c.tratamento, c.saudacao, c.morada, c.inicio ?? null, c.renegociacao ?? null, c.fim ?? null, c.notas ?? ''])
+        for (const r of c.rendas) {
+          await q('insert into rendas (contrato_id, inicio, valor, coeficiente, nota, data_carta, registo) values ($1,$2,$3,$4,$5,$6,$7)',
+            [cid, r.inicio, r.valor, r.coeficiente ?? null, r.nota ?? '', r.data_carta ?? null, r.registo ?? ''])
+        }
+      }
+    }
+    for (const k of d.coeficientes) {
+      await q('insert into coeficientes (ano, valor, aviso, data_aviso, dr_numero, data_dr) values ($1,$2,$3,$4,$5,$6)',
+        [k.ano, k.valor, k.aviso ?? '', k.data_aviso ?? null, k.dr_numero ?? '', k.data_dr ?? null])
+    }
+    for (const chave of Object.keys(DEFINICOES_VAZIAS)) {
+      const v = d.definicoes?.[chave]
+      if (typeof v === 'string') await q('insert into definicoes (chave, valor) values ($1,$2)', [chave, v])
+    }
+  })
+}

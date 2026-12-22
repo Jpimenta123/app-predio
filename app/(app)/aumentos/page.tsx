@@ -1,0 +1,64 @@
+import Link from 'next/link'
+import { apagarRenda, marcarEnviada } from '@/app/acoes'
+import { Formulario } from '@/app/formulario'
+import { lerAumentos } from '@/lib/lote'
+import { coefTexto, dataCurta, euros, hoje, percentagem, somarDias } from '@/lib/rendas'
+import { Coeficiente } from './coeficiente'
+
+export default async function Aumentos({ searchParams }: { searchParams: Promise<{ ano?: string }> }) {
+  const dia = hoje(), atual = Number(dia.slice(0, 4))
+  const pedido = Number((await searchParams).ano)
+  // O coeficiente do ano seguinte sai em setembro ou outubro.
+  const ano = pedido >= 2000 && pedido <= 2100 ? pedido : Number(dia.slice(5, 7)) >= 9 ? atual + 1 : atual
+  const { linhas, k } = await lerAumentos(ano)
+  const comCarta = linhas.filter(l => l.a.tipo === 'previsto' && !l.falta.length)
+
+  return (
+    <>
+      <div className="cab"><h1>Aumentos de {ano}</h1>
+        <span><Link href={`/aumentos?ano=${ano - 1}`}>← {ano - 1}</Link> · <Link href={`/aumentos?ano=${ano + 1}`}>{ano + 1} →</Link></span></div>
+
+      <div className="cartao"><h2>1. Coeficiente {k && <span className="et ok">{coefTexto(k.valor)} ({percentagem(k.valor)})</span>}</h2>
+        <Coeficiente key={ano} ano={ano} k={k} /></div>
+
+      {/* Fora da tabela porque cada linha já tem o seu formulário. */}
+      <form id="cartas" action="/cartas" method="get"><input type="hidden" name="ano" value={ano} /></form>
+      <div className="cartao">
+        <h2>2. Cartas</h2>
+        <p className="suave">Escolhe as frações e a data, vê as cartas e descarrega-as em Word. A carta tem de chegar ao inquilino pelo menos 30 dias antes de a nova renda começar.</p>
+        <div className="acoes">
+          <label>Data das cartas<input form="cartas" type="date" name="data" defaultValue={dia} required /></label>
+          <button form="cartas" disabled={!comCarta.length}>Ver cartas escolhidas</button>
+        </div>
+        <div className="rolar" style={{ marginTop: 16 }}><table>
+          <thead><tr><th /><th>Fração</th><th className="n">Renda atual</th><th className="n">Nova renda</th><th>Em vigor em</th><th>Receber até</th><th>3. Depois de enviar</th></tr></thead>
+          <tbody>{linhas.map(({ u, c, a, falta }) => (
+            <tr key={c.id}>
+              <td>{a.tipo === 'previsto' && !falta.length && <input form="cartas" type="checkbox" name="c" value={c.id} aria-label={`Escolher ${u.nome}`} defaultChecked={a.limite >= dia && a.limite <= somarDias(dia, 45)} />}</td>
+              <td><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
+              {a.tipo === 'nao' ? <td colSpan={5} className="suave">{a.motivo}</td> : <>
+                <td className="n">{euros(a.base.valor)}</td>
+                <td className="n"><b>{euros(a.valor)}</b><div className="suave peq">+{euros(a.valor - a.base.valor)}</div></td>
+                <td>{dataCurta(a.inicio)}</td>
+                <td>{dataCurta(a.limite)}{a.tipo === 'previsto' && a.limite < dia && <div><span className="et er">Prazo passado</span></div>}
+                  {a.tipo === 'previsto' && a.limite >= dia && a.limite <= somarDias(dia, 45) && <div><span className="et av">Enviar já</span></div>}</td>
+                <td>{a.tipo === 'enviado' ? <>
+                    <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
+                    {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}
+                    {a.renda!.data_carta && <div className="acoes" style={{ marginTop: 6 }}>
+                      {!falta.length && <Link className="peq" href={`/cartas?ano=${ano}&c=${c.id}`}>Ver carta</Link>}
+                      <Formulario acao={apagarRenda} botao="Anular envio" classe="mau" mini confirmar={`Anular o registo de envio de ${u.nome}? A nova renda deixa de entrar em vigor.`}><input type="hidden" name="id" value={a.renda!.id} /></Formulario></div>}
+                  </> : falta.length ? <span className="et av">Falta: {falta.join(', ')}</span> : (
+                  <details><summary className="peq">Marcar como enviada</summary>
+                    <Formulario acao={marcarEnviada} botao="Confirmar envio" mini>
+                      <input type="hidden" name="contrato_id" value={c.id} /><input type="hidden" name="ano" value={ano} />
+                      <label>Data da carta<input type="date" name="data_carta" defaultValue={dia} required /></label>
+                      <label style={{ margin: '8px 0' }}>Registo dos CTT (opcional)<input name="registo" /></label>
+                    </Formulario></details>)}</td>
+              </>}
+            </tr>))}</tbody>
+        </table></div>
+      </div>
+    </>
+  )
+}

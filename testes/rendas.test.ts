@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import test from 'node:test'
+import { escreverCarta } from '../lib/carta.ts'
+import { extrair } from '../lib/coeficiente.ts'
+import { aplicar, aumentoDoAno, eurosExtenso, lerNumero, type Contrato } from '../lib/rendas.ts'
+
+test('arredonda ao cêntimo', () => {
+  assert.equal(aplicar(283.22, 1.0256), 290.47)
+  assert.equal(aplicar(1200, 1.0256), 1230.72)
+  assert.equal(aplicar(1200, 1.0256, 'cima'), 1230.72)
+  assert.equal(aplicar(111.7, 1.0256), 114.56)
+  assert.equal(aplicar(70.96, 1.0256, 'cima'), 72.78)
+  assert.equal(aplicar(72.47, 1.0256, 'cima'), 74.33)
+  assert.equal(aplicar(329.86, 1.0256), 338.3)
+  assert.equal(aplicar(329.86, 1.0256, 'cima'), 338.31)
+})
+
+test('escreve por extenso', () => {
+  const casos: [number, string][] = [
+    [1, 'um euro'], [0.01, 'um cêntimo'], [100, 'cem euros'], [101.01, 'cento e um euros e um cêntimo'],
+    [1000, 'mil euros'], [1200, 'mil e duzentos euros'], [1016.5, 'mil e dezasseis euros e cinquenta cêntimos'],
+    [2345.14, 'dois mil trezentos e quarenta e cinco euros e catorze cêntimos'],
+  ]
+  for (const [v, t] of casos) assert.equal(eurosExtenso(v), t)
+})
+
+test('lê números escritos à portuguesa', () => {
+  assert.equal(lerNumero('€ 1.226,88'), 1226.88)
+  assert.equal(lerNumero('1226.88'), 1226.88)
+  assert.ok(Number.isNaN(lerNumero('abc')))
+})
+
+const contrato = (rendas: [string, number][], fim: string | null = null) =>
+  ({ fim, rendas: rendas.map(([inicio, valor], id) => ({ id, inicio, valor, coeficiente: null, nota: '', data_carta: null, registo: '' })) }) as unknown as Contrato
+
+test('regras do aumento anual', () => {
+  const a = aumentoDoAno(contrato([['2026-07-01', 1200]]), 2027, 1.0256, 'proximo')
+  assert.ok(a.tipo === 'previsto' && a.inicio === '2027-07-01' && a.limite === '2027-06-01' && a.valor === 1230.72)
+  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]]), 2026, 1.0224, 'proximo').tipo, 'nao')
+  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]]), 2027, null, 'proximo').tipo, 'nao')
+  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]]), 2027, 0.9997, 'proximo').tipo, 'nao')
+  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]], '2027-03-31'), 2027, 1.0256, 'proximo').tipo, 'nao')
+  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200], ['2027-07-01', 1230.72]]), 2027, 1.0256, 'proximo').tipo, 'enviado')
+})
+
+test('lê o coeficiente do texto de um site', () => {
+  const t = '<p>o Aviso n.&ordm; 24199/2026/2, de 1 de outubro</p><b>foi fixado em 1,0256</b>, face a 1,0224 em 2026'
+  assert.deepEqual(extrair(t, 2027), { valor: 1.0256, aviso: '24199/2026/2' })
+  assert.equal(extrair(t, 2028), null)
+})
+
+// Compara com as cartas verdadeiras, que só existem no computador da dona.
+const originais = 'dados/cartas-originais.json'
+test('cartas iguais às originais', { skip: !existsSync(originais) }, () => {
+  const o = JSON.parse(readFileSync(originais, 'utf8')) as Record<string, string[]>
+  const d = JSON.parse(readFileSync('dados/inicial.json', 'utf8'))
+  const k = d.coeficientes.find((x: any) => x.ano === 2027)
+  let n = 0
+  for (const u of d.unidades) for (const c of u.contratos) {
+    const a = aumentoDoAno(c, 2027, k.valor, 'proximo')
+    assert.ok(a.tipo === 'previsto')
+    const corpo = escreverCarta(d.definicoes, u, c, a, k, '2026-12-22').corpo.map(p => p.map(x => x.t).join(''))
+    // A carta da fração P foi escrita com outras palavras nos dois últimos parágrafos.
+    const ate = u.letra === 'P' ? 2 : 4
+    assert.deepEqual(corpo.slice(0, ate), o[u.letra].slice(0, ate), u.letra)
+    n++
+  }
+  assert.equal(n, 14)
+})

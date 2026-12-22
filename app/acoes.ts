@@ -1,0 +1,171 @@
+'use server'
+import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q } from '@/lib/bd'
+import { procurarCoeficiente } from '@/lib/coeficiente'
+import { exigirSessao } from '@/lib/entrada'
+import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero, type Arredondamento } from '@/lib/rendas'
+import { COOKIE, criarSessao, DURACAO, palavraCerta } from '@/lib/sessao'
+import type { Estado } from './formulario'
+
+class Invalido extends Error {}
+const txt = (f: FormData, k: string) => String(f.get(k) ?? '').replace(/\r\n/g, '\n').trim()
+const obrig = (f: FormData, k: string, nome: string) => {
+  const v = txt(f, k)
+  if (!v) throw new Invalido(`Falta preencher: ${nome}.`)
+  return v
+}
+const data = (f: FormData, k: string, nome: string) => {
+  const v = txt(f, k)
+  if (v && !dataValida(v)) throw new Invalido(`Data inválida: ${nome}.`)
+  return v || null
+}
+const dataObrig = (f: FormData, k: string, nome: string) => { obrig(f, k, nome); return data(f, k, nome)! }
+const id = (f: FormData, k = 'id') => {
+  const n = Number(f.get(k))
+  if (!Number.isInteger(n) || n <= 0) throw new Invalido('Pedido inválido.')
+  return n
+}
+const valor = (f: FormData, k: string) => {
+  const n = lerNumero(txt(f, k))
+  if (!(n > 0) || n > 99999) throw new Invalido('O valor da renda não é válido.')
+  return n.toFixed(2)
+}
+const coef = (f: FormData, k: string) => {
+  const n = lerNumero(txt(f, k))
+  if (!(n > 0.9 && n < 1.2)) throw new Invalido('O coeficiente deve ser parecido com 1,0256.')
+  return n.toFixed(4)
+}
+
+async function fazer(f: () => Promise<string>): Promise<Estado> {
+  await exigirSessao()
+  try {
+    const ok = await f()
+    revalidatePath('/', 'layout')
+    return { ok }
+  } catch (e: any) {
+    if (e instanceof Invalido) return { erro: e.message }
+    if (e?.code === '23505') return { erro: 'Já existe uma renda com essa data de início.' }
+    console.error(e)
+    return { erro: 'Não foi possível guardar. Tenta outra vez.' }
+  }
+}
+
+export async function entrar(_: Estado, f: FormData): Promise<Estado> {
+  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0].trim() ?? 'local'
+  await q(`delete from tentativas where quando < now() - interval '15 minutes'`)
+  const [{ n }] = await q('select count(*)::int as n from tentativas where ip = $1', [ip])
+  if (n >= 10) return { erro: 'Demasiadas tentativas. Espera 15 minutos.' }
+  if (!palavraCerta(String(f.get('palavra') ?? ''))) {
+    await q('insert into tentativas (ip) values ($1)', [ip])
+    return { erro: 'Palavra-passe errada.' }
+  }
+  ;(await cookies()).set(COOKIE, criarSessao(), {
+    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' && !!process.env.VERCEL, maxAge: DURACAO, path: '/',
+  })
+  redirect('/')
+}
+export async function sair() {
+  ;(await cookies()).delete(COOKIE)
+  redirect('/login')
+}
+
+export async function guardarUnidade(_: Estado, f: FormData) {
+  return fazer(async () => {
+    await q('update unidades set nome=$2, letra=$3, codigo=$4, notas=$5 where id=$1',
+      [id(f), obrig(f, 'nome', 'nome'), txt(f, 'letra').toUpperCase(), txt(f, 'codigo'), txt(f, 'notas')])
+    return 'Fração guardada.'
+  })
+}
+
+export async function guardarContrato(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const inicio = data(f, 'inicio', 'início'), fim = data(f, 'fim', 'fim')
+    if (inicio && fim && fim < inicio) throw new Invalido('O fim do contrato é anterior ao início.')
+    await q(`update contratos set inquilino=$2, tratamento=$3, saudacao=$4, morada=$5, inicio=$6, renegociacao=$7, fim=$8, notas=$9 where id=$1`,
+      [id(f), obrig(f, 'inquilino', 'inquilino'), txt(f, 'tratamento'), txt(f, 'saudacao'), txt(f, 'morada'), inicio, data(f, 'renegociacao', 'renegociação'), fim, txt(f, 'notas')])
+    return 'Inquilino guardado.'
+  })
+}
+
+export async function novoContrato(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const uid = id(f, 'unidade_id'), inicio = dataObrig(f, 'inicio', 'início do contrato'), v = valor(f, 'valor')
+    const inquilino = obrig(f, 'inquilino', 'inquilino')
+    const [outro] = await q('select 1 from contratos where unidade_id=$1 and (fim is null or fim >= $2)', [uid, inicio])
+    if (outro) throw new Invalido('O contrato atual ainda está em vigor nessa data. Preenche primeiro o fim desse contrato.')
+    await q(`with c as (insert into contratos (unidade_id, inquilino, tratamento, saudacao, morada, inicio) values ($1,$2,$3,$4,$5,$6) returning id)
+             insert into rendas (contrato_id, inicio, valor, nota) select id, $6, $7, 'Renda inicial' from c`,
+      [uid, inquilino, txt(f, 'tratamento'), txt(f, 'saudacao'), txt(f, 'morada'), inicio, v])
+    return 'Novo inquilino registado.'
+  })
+}
+
+export async function novaRenda(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const c = txt(f, 'coeficiente')
+    await q('insert into rendas (contrato_id, inicio, valor, coeficiente, nota) values ($1,$2,$3,$4,$5)',
+      [id(f, 'contrato_id'), dataObrig(f, 'inicio', 'data de início'), valor(f, 'valor'), c ? coef(f, 'coeficiente') : null, txt(f, 'nota')])
+    return 'Renda acrescentada.'
+  })
+}
+export async function apagarRenda(_: Estado, f: FormData) {
+  return fazer(async () => { await q('delete from rendas where id=$1', [id(f)]); return 'Apagada.' })
+}
+
+export async function guardarCoeficiente(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const ano = id(f, 'ano')
+    if (ano < 2000 || ano > 2100) throw new Invalido('Ano inválido.')
+    await q(`insert into coeficientes (ano, valor, aviso, data_aviso, dr_numero, data_dr) values ($1,$2,$3,$4,$5,$6)
+             on conflict (ano) do update set valor=excluded.valor, aviso=excluded.aviso, data_aviso=excluded.data_aviso, dr_numero=excluded.dr_numero, data_dr=excluded.data_dr`,
+      [ano, coef(f, 'valor'), txt(f, 'aviso'), data(f, 'data_aviso', 'data do aviso'), txt(f, 'dr_numero'), data(f, 'data_dr', 'data do Diário da República')])
+    return `Coeficiente de ${ano} guardado.`
+  })
+}
+
+export async function procurar(ano: number) {
+  await exigirSessao()
+  if (!Number.isInteger(ano) || ano < 2020 || ano > 2100) return []
+  return procurarCoeficiente(ano)
+}
+
+/** Regista as cartas como enviadas; a renda nova entra em vigor sozinha na data indicada. */
+export async function marcarEnviada(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const cid = id(f, 'contrato_id'), ano = id(f, 'ano'), dc = dataObrig(f, 'data_carta', 'data da carta')
+    const [us, ks, d] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
+    const c = us.map(u => contratoAtivo(u, hoje())).find(c => c?.id === cid)
+    if (!c) throw new Invalido('Contrato não encontrado.')
+    const a = aumentoDoAno(c, ano, ks.find(k => k.ano === ano)?.valor ?? null, d.arredondamento as Arredondamento)
+    if (a.tipo !== 'previsto') throw new Invalido('Este aumento já está registado ou não se aplica.')
+    await q('insert into rendas (contrato_id, inicio, valor, coeficiente, data_carta, registo) values ($1,$2,$3,$4,$5,$6)',
+      [cid, a.inicio, a.valor.toFixed(2), a.coeficiente.toFixed(4), dc, txt(f, 'registo')])
+    return 'Registada.'
+  })
+}
+
+export async function guardarDefinicoes(_: Estado, f: FormData) {
+  return fazer(async () => {
+    for (const k of Object.keys(DEFINICOES_VAZIAS)) {
+      const v = k === 'arredondamento' ? (txt(f, k) === 'cima' ? 'cima' : 'proximo') : txt(f, k)
+      await q('insert into definicoes (chave, valor) values ($1,$2) on conflict (chave) do update set valor=excluded.valor', [k, v])
+    }
+    return 'Definições guardadas.'
+  })
+}
+
+export async function reporCopia(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const fich = f.get('ficheiro')
+    if (!(fich instanceof File) || !fich.size) throw new Invalido('Escolhe um ficheiro.')
+    try {
+      await importar(JSON.parse(await fich.text()))
+    } catch (e) {
+      console.error(e)
+      throw new Invalido('O ficheiro não é uma cópia válida. Os dados ficaram como estavam.')
+    }
+    return 'Dados carregados.'
+  })
+}
