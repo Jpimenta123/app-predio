@@ -26,7 +26,8 @@ const ESQUEMA = [
 ]
 
 async function abrir(): Promise<BD> {
-  const url = process.env.DATABASE_URL
+  // O Vercel acrescentou o prefixo TESTDATABASE_ quando a base foi ligada ao projeto.
+  const url = process.env.DATABASE_URL || process.env.TESTDATABASE_DATABASE_URL
   let bd: BD
   if (url) {
     const { Pool } = await import('pg')
@@ -49,7 +50,7 @@ async function abrir(): Promise<BD> {
       },
     }
   } else {
-    if (process.env.VERCEL) throw new Error('Falta a variável DATABASE_URL no Vercel')
+    if (process.env.VERCEL) throw new Error('Falta a ligação à base de dados (DATABASE_URL) no Vercel')
     const { PGlite } = await import('@electric-sql/pglite')
     const { mkdirSync } = await import('node:fs')
     const pasta = process.env.BD_LOCAL ?? 'dados/bd'
