@@ -1,57 +1,57 @@
 import Link from 'next/link'
-import { lerCoeficientes, lerDefinicoes, lerUnidades } from '@/lib/bd'
-import { aumentoDoAno, contratoAtivo, dataCurta, euros, hoje, rendaEm, somarDias, type Arredondamento } from '@/lib/rendas'
+import { lugar } from '@/lib/planta'
+import { dataCurta, euros } from '@/lib/rendas'
+import { lerResumo, type Linha } from '@/lib/resumo'
 
-export default async function Rendas() {
-  const [us, ks, d] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
-  const dia = hoje(), anoAtual = Number(dia.slice(0, 4))
-  const linhas = us.map(u => {
-    const c = contratoAtivo(u, dia)
-    const atual = c && rendaEm(c, dia)
-    // Próximo aumento: o primeiro ainda por entrar em vigor, este ano ou no seguinte.
-    const prox = c && [anoAtual, anoAtual + 1]
-      .map(a => aumentoDoAno(c, a, ks.find(k => k.ano === a)?.valor ?? null, d.arredondamento as Arredondamento))
-      .find(a => a.tipo !== 'nao' && a.inicio > dia)
-    return { u, c, atual, prox: prox && prox.tipo !== 'nao' ? prox : undefined }
-  })
-  const total = linhas.reduce((s, l) => s + (l.atual?.valor ?? 0), 0)
-  const futuro = linhas.reduce((s, l) => s + (l.prox?.valor ?? l.atual?.valor ?? 0), 0)
-  const vagas = linhas.filter(l => !l.c).length
-  const urgentes = linhas.filter(l => l.prox?.tipo === 'previsto' && l.prox.limite <= somarDias(dia, 45))
+function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
+  return (
+    <Link href={`/fracao/${l.u.id}`} className={`fr ${tipo} ${l.c ? '' : 'vaga'}`}>
+      {tipo === 'casa' && <span className="janelas" aria-hidden="true"><i /><i className="varanda" /><i /></span>}
+      {tipo === 'loja' && <span className="toldo" aria-hidden="true" />}
+      <span className="placa">
+        <b>{l.u.nome}</b>
+        <span className="quem">{l.c ? l.c.inquilino : 'Vaga'}</span>
+        {l.atual && <span className="quanto">€ {euros(l.atual.valor)}</span>}
+        {l.urgente && <span className="et av">Enviar carta</span>}
+      </span>
+    </Link>
+  )
+}
 
-  if (!us.length) return (
+export default async function Predio() {
+  const { linhas, total, vagas } = await lerResumo()
+  if (!linhas.length) return (
     <div className="cartao"><h2>Ainda não há dados</h2>
       <p>Vai a <Link href="/definicoes">Definições</Link> e carrega o ficheiro com os dados do prédio.</p></div>
   )
+  const com = linhas.map(l => ({ l, onde: lugar(l.u.nome) }))
+  const andares = new Map<number, { l: Linha; lado: number }[]>()
+  for (const { l, onde } of com) if (onde.zona === 'andar') andares.set(onde.andar, [...(andares.get(onde.andar) ?? []), { l, lado: onde.lado }])
+  const rc = com.filter(x => x.onde.zona === 'rc'), garagens = com.filter(x => x.onde.zona === 'garagem')
+  const urgentes = linhas.filter(l => l.urgente)
+
   return (
     <>
-      <div className="cab"><h1>Rendas</h1><span className="suave">{dataCurta(dia)}</span></div>
+      <div className="cab"><h1>O prédio</h1>
+        <span className="suave">€ {euros(total)} por mês · {vagas === 1 ? '1 fração vaga' : `${vagas} frações vagas`}</span></div>
       {urgentes.length > 0 && (
-        <div className="caixa">
-          <b>Cartas a enviar em breve:</b>{' '}
+        <div className="caixa"><b>Cartas a enviar em breve:</b>{' '}
           {urgentes.map(l => `${l.u.nome} (recebida até ${dataCurta(l.prox!.limite)})`).join(', ')}.{' '}
-          <Link href={`/aumentos?ano=${urgentes[0].prox!.inicio.slice(0, 4)}`}>Tratar das cartas</Link>
-        </div>
+          <Link href={`/aumentos?ano=${urgentes[0].prox!.inicio.slice(0, 4)}`}>Tratar das cartas</Link></div>
       )}
-      <div className="totais">
-        <div className="cartao"><span className="suave">Total mensal atual</span><strong>€ {euros(total)}</strong></div>
-        <div className="cartao"><span className="suave">Total depois dos próximos aumentos</span><strong>€ {euros(futuro)}</strong></div>
-        <div className="cartao"><span className="suave">Frações vagas</span><strong>{vagas} de {us.length}</strong></div>
+      <div className="predio">
+        <div className="telhado" aria-hidden="true" />
+        {[...andares].sort((a, b) => b[0] - a[0]).map(([n, fs]) => (
+          <section className="piso" key={n} aria-label={`${n}º andar`}>
+            <span className="num" aria-hidden="true">{n}º</span>
+            {fs.sort((a, b) => a.lado - b.lado).map(({ l }) => <Fracao key={l.u.id} l={l} tipo="casa" />)}
+          </section>
+        ))}
+        {rc.length > 0 && <section className="piso rc" aria-label="Rés do chão">
+          <span className="num" aria-hidden="true">R/C</span>{rc.map(({ l }) => <Fracao key={l.u.id} l={l} tipo="loja" />)}</section>}
+        {garagens.length > 0 && <section className="piso gar" aria-label="Garagens">
+          <span className="num" aria-hidden="true">Gar.</span><div>{garagens.map(({ l }) => <Fracao key={l.u.id} l={l} tipo="garagem" />)}</div></section>}
       </div>
-      <div className="cartao rolar"><table>
-        <thead><tr><th>Fração</th><th>Inquilino</th><th>Início do contrato</th><th>Renegociação</th><th className="n">Renda atual</th><th>Próximo aumento</th><th className="n">Nova renda</th></tr></thead>
-        <tbody>{linhas.map(({ u, c, atual, prox }) => (
-          <tr key={u.id}>
-            <td><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{u.codigo}</div></td>
-            <td>{c ? c.inquilino : <span className="et av">Vaga</span>}</td>
-            <td>{c ? dataCurta(c.inicio) : ''}</td>
-            <td>{c?.renegociacao ? dataCurta(c.renegociacao) : ''}</td>
-            <td className="n">{atual ? euros(atual.valor) : ''}</td>
-            <td>{prox && <>{dataCurta(prox.inicio)} <span className={`et ${prox.tipo === 'enviado' ? 'ok' : ''}`}>{prox.tipo === 'enviado' ? 'Carta enviada' : 'Por enviar'}</span></>}</td>
-            <td className="n">{prox ? euros(prox.valor) : ''}</td>
-          </tr>))}</tbody>
-        <tfoot><tr><td colSpan={4}>Total mensal</td><td className="n">{euros(total)}</td><td /><td className="n">{euros(futuro)}</td></tr></tfoot>
-      </table></div>
     </>
   )
 }

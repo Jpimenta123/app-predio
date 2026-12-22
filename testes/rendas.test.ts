@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { escreverCarta } from '../lib/carta.ts'
+import { lugar } from '../lib/planta.ts'
 import { extrair } from '../lib/coeficiente.ts'
 import { aplicar, aumentoDoAno, eurosExtenso, lerNumero, type Contrato } from '../lib/rendas.ts'
 
@@ -67,4 +68,13 @@ test('cartas iguais às originais', { skip: !existsSync(originais) }, () => {
     n++
   }
   assert.equal(n, 14)
+})
+
+test('põe cada fração no sítio certo do desenho', () => {
+  assert.deepEqual(lugar('1º Dto'), { zona: 'andar', andar: 1, lado: 2 })
+  assert.deepEqual(lugar('4º Esq'), { zona: 'andar', andar: 4, lado: 0 })
+  assert.equal(lugar('Garagem').zona, 'garagem')
+  assert.equal(lugar('Garagem 5').zona, 'garagem')
+  assert.equal(lugar('Loja / Papelaria').zona, 'rc')
+  assert.equal(lugar('Sapataria').zona, 'rc')
 })

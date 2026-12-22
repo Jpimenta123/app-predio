@@ -10,7 +10,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <>
       <header className="topo"><div>
         <b>Gestão do prédio</b>
-        <Link href="/">Rendas</Link><Link href="/aumentos">Aumentos e cartas</Link><Link href="/definicoes">Definições</Link>
+        <Link href="/">Prédio</Link><Link href="/rendas">Rendas</Link><Link href="/aumentos">Aumentos e cartas</Link><Link href="/definicoes">Definições</Link>
         <form action={sair}><button className="mini">Sair</button></form>
       </div></header>
       <main>{children}</main>

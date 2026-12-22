@@ -47,3 +47,24 @@ details summary { cursor: pointer; color: var(--cor); font-weight: 600 } details
   body { background: #fff } .topo, .so-ecra { display: none !important } main { padding: 0; max-width: none }
   .folha { border: 0; padding: 0; margin: 0; width: auto; min-height: 0; break-after: page } .folha:last-child { break-after: auto }
 }
+.dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 0 } .dados dt { font-size: 13px; color: var(--suave); font-weight: 600 } .dados dd { margin: 0 }
+
+/* Desenho do prédio */
+.predio { max-width: 860px; margin: 26px auto 0; border-bottom: 6px solid #8d9793 }
+.telhado { height: 20px; margin: 0 -8px; background: #a4553f; border-radius: 4px 4px 0 0 }
+.piso { display: flex; gap: 12px; padding: 12px 12px 12px 58px; background: #ecdfc6; border-bottom: 5px solid #d3c19d; position: relative }
+.piso .num { position: absolute; left: 0; width: 58px; top: 50%; transform: translateY(-50%); text-align: center; font-weight: 700; color: #6b5a35 }
+.piso.rc { background: #d9cdb6 } .piso.gar { background: #b9bfbc; border: 0 } .piso.gar .num { color: #3c4643 }
+.piso.gar > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; flex: 1 }
+.fr { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; color: var(--texto); text-decoration: none; background: #f9f3e6; border: 2px solid #c9b78f; border-radius: 4px; overflow: hidden; transition: border-color .15s, box-shadow .15s }
+.fr:hover, .fr:focus-visible { border-color: var(--cor); box-shadow: 0 0 0 3px #1f4d4540 }
+.placa { padding: 9px 12px 10px; display: flex; flex-direction: column; align-items: start; background: #fff; flex: 1 }
+.fr b { color: var(--cor) } .quem { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere } .quanto { font-weight: 600; font-variant-numeric: tabular-nums }
+.janelas { display: flex; justify-content: center; align-items: end; gap: 9%; padding: 12px 10px 0 }
+.janelas i { width: 17%; height: 38px; margin-bottom: 12px; background: linear-gradient(#ffe9a8, #ffd978); border: 3px solid #7d8f8a; border-radius: 2px }
+.janelas .varanda { width: 27%; height: 50px; margin-bottom: 0; background: repeating-linear-gradient(90deg, #56635f 0 2px, transparent 2px 8px) bottom / 100% 40% no-repeat, linear-gradient(#ffe9a8, #ffd978) }
+.toldo { height: 22px; background: repeating-linear-gradient(90deg, #1f4d45 0 18px, #f3f7f5 18px 36px); border-bottom: 3px solid #17392f }
+.fr.garagem { border-color: #7b8682; background: repeating-linear-gradient(#dfe4e2 0 7px, #c4cbc8 7px 9px); padding-top: 24px }
+.fr.vaga .janelas i { background: #97a29e } .fr.vaga .janelas .varanda { background: repeating-linear-gradient(90deg, #56635f 0 2px, transparent 2px 8px) bottom / 100% 40% no-repeat, #97a29e }
+.fr.vaga .quem { color: var(--aviso); font-weight: 600 }
+@media (max-width: 600px) { .piso { padding: 8px 8px 8px 38px; gap: 8px } .piso .num { width: 38px; font-size: 13px } .placa { padding: 7px 8px } .piso.gar > div { grid-template-columns: 1fr 1fr } }

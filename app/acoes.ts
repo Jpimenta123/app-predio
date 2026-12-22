@@ -2,7 +2,7 @@
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q } from '@/lib/bd'
+import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q, tx } from '@/lib/bd'
 import { procurarCoeficiente } from '@/lib/coeficiente'
 import { exigirSessao } from '@/lib/entrada'
 import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero, type Arredondamento } from '@/lib/rendas'
@@ -71,22 +71,22 @@ export async function sair() {
   redirect('/login')
 }
 
-export async function guardarUnidade(_: Estado, f: FormData) {
-  return fazer(async () => {
-    await q('update unidades set nome=$2, letra=$3, codigo=$4, notas=$5 where id=$1',
-      [id(f), obrig(f, 'nome', 'nome'), txt(f, 'letra').toUpperCase(), txt(f, 'codigo'), txt(f, 'notas')])
-    return 'Fração guardada.'
-  })
-}
-
-export async function guardarContrato(_: Estado, f: FormData) {
-  return fazer(async () => {
+/** Guarda a fração e, se houver, o inquilino atual. */
+export async function guardarFracao(_: Estado, f: FormData): Promise<Estado> {
+  const r = await fazer(async () => {
+    const uid = id(f), cid = f.has('contrato_id') ? id(f, 'contrato_id') : null
+    const unidade = [uid, obrig(f, 'nome', 'nome da fração'), txt(f, 'letra').toUpperCase(), txt(f, 'codigo'), txt(f, 'notas_unidade')]
     const inicio = data(f, 'inicio', 'início'), fim = data(f, 'fim', 'fim')
     if (inicio && fim && fim < inicio) throw new Invalido('O fim do contrato é anterior ao início.')
-    await q(`update contratos set inquilino=$2, tratamento=$3, saudacao=$4, morada=$5, inicio=$6, renegociacao=$7, fim=$8, notas=$9 where id=$1`,
-      [id(f), obrig(f, 'inquilino', 'inquilino'), txt(f, 'tratamento'), txt(f, 'saudacao'), txt(f, 'morada'), inicio, data(f, 'renegociacao', 'renegociação'), fim, txt(f, 'notas')])
-    return 'Inquilino guardado.'
+    const contrato = cid && [cid, uid, obrig(f, 'inquilino', 'inquilino'), txt(f, 'tratamento'), txt(f, 'saudacao'), txt(f, 'morada'), inicio, data(f, 'renegociacao', 'renegociação'), fim, txt(f, 'notas')]
+    await tx(async q => {
+      await q('update unidades set nome=$2, letra=$3, codigo=$4, notas=$5 where id=$1', unidade)
+      if (contrato) await q('update contratos set inquilino=$3, tratamento=$4, saudacao=$5, morada=$6, inicio=$7, renegociacao=$8, fim=$9, notas=$10 where id=$1 and unidade_id=$2', contrato)
+    })
+    return 'ok'
   })
+  if (r?.ok) redirect(`/fracao/${Number(f.get('id'))}?guardado=1`)
+  return r
 }
 
 export async function novoContrato(_: Estado, f: FormData) {
