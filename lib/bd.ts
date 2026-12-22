@@ -37,6 +37,17 @@ const ESQUEMA = [
     valor numeric(10,2) not null check (valor <> 0), prazo date not null, pago_em date, anexo text)`,
   // Correção de um nome que vinha incompleto do Excel.
   `update unidades set nome = 'Garagem 6' where nome = 'Garagem' and codigo = '5275F'`,
+  // Pedido da dona a 22/12/2026: a renda de 2027 da Garagem 6 ficou sem data de carta; leva a da Garagem 2. A marca faz com que só corra uma vez.
+  `with g2 as (
+      select r.data_carta from rendas r join contratos c on c.id = r.contrato_id join unidades u on u.id = c.unidade_id
+      where u.codigo = '5275B' and extract(year from r.inicio) = 2027 and r.data_carta is not null limit 1),
+    g6 as (
+      select r.id from rendas r join contratos c on c.id = r.contrato_id join unidades u on u.id = c.unidade_id
+      where u.codigo = '5275F' and extract(year from r.inicio) = 2027 and r.data_carta is null and r.pago_desde is null),
+    marca as (
+      insert into definicoes (chave, valor) select 'correcao_garagem6_2027', 'feita' where exists (select 1 from g2) and exists (select 1 from g6)
+      on conflict (chave) do nothing returning 1)
+    update rendas set data_carta = (select data_carta from g2) where id in (select id from g6) and exists (select 1 from marca)`,
 ]
 
 async function abrir(): Promise<BD> {
