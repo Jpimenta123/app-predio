@@ -1,6 +1,6 @@
 import 'server-only'
 import { lerCoeficientes, lerDefinicoes, lerUnidades } from './bd'
-import { aumentoDoAno, contratoAtivo, hoje, rendaEm, somarDias, type Arredondamento } from './rendas'
+import { aumentoDoAno, contratoAtivo, contratoFuturo, hoje, rendaEm, somarDias, type Arredondamento } from './rendas'
 
 /** Situação de hoje de cada fração, com o próximo aumento. */
 export async function lerResumo() {
@@ -10,10 +10,10 @@ export async function lerResumo() {
     const c = contratoAtivo(u, dia)
     // O primeiro aumento ainda por entrar em vigor, este ano ou no seguinte.
     const a = c && [ano, ano + 1]
-      .map(x => aumentoDoAno(c, x, ks.find(k => k.ano === x)?.valor ?? null, d.arredondamento as Arredondamento))
+      .map(x => aumentoDoAno(c, x, y => ks.find(k => k.ano === y)?.valor ?? null, d.arredondamento as Arredondamento, dia))
       .find(x => x.tipo !== 'nao' && x.inicio > dia)
     const prox = a && a.tipo !== 'nao' ? a : undefined
-    return { u, c, atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && prox.limite <= somarDias(dia, 45) }
+    return { u, c, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && prox.limite <= somarDias(dia, 45) }
   })
   return {
     dia, linhas,

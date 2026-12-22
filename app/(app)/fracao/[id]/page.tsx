@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { apagarRenda, guardarFracao, novaRenda, novoContrato } from '@/app/acoes'
+import { apagarRenda, cancelarEntrada, guardarFracao, guardarRenda, novaRenda, novoContrato } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { lerDefinicoes } from '@/lib/bd'
 import { lerResumo } from '@/lib/resumo'
@@ -15,7 +15,7 @@ function CamposInquilino({ c }: { c?: Contrato }) {
   </>
 }
 
-function Historico({ c, modo }: { c: Contrato; modo: Arredondamento }) {
+function Historico({ c, modo, uid }: { c: Contrato; modo: Arredondamento; uid: number }) {
   const dia = hoje()
   return (
     <div className="rolar"><table>
@@ -31,7 +31,7 @@ function Historico({ c, modo }: { c: Contrato; modo: Arredondamento }) {
             <td className="n">{r.coeficiente ? coefTexto(r.coeficiente) : ''}</td>
             <td>{r.data_carta && <>{dataCurta(r.data_carta)}<div className="suave peq">{r.registo}</div></>}</td>
             <td className="notas peq">{r.nota}</td>
-            <td><Formulario acao={apagarRenda} botao="Apagar" classe="mau" mini confirmar={`Apagar a renda de € ${euros(r.valor)}, em vigor desde ${dataCurta(r.inicio)}? Não dá para desfazer.`}><input type="hidden" name="id" value={r.id} /></Formulario></td>
+            <td><div className="acoes"><Link className="botao sec mini" href={`/fracao/${uid}?renda=${r.id}`}>Editar</Link><Formulario acao={apagarRenda} botao="Apagar" classe="mau" mini confirmar={`Apagar a renda de € ${euros(r.valor)}, em vigor desde ${dataCurta(r.inicio)}? Não dá para desfazer.`}><input type="hidden" name="id" value={r.id} /></Formulario></div></td>
           </tr>)
       }).reverse()}</tbody>
     </table></div>
@@ -42,19 +42,41 @@ function Dado({ nome, children }: { nome: string; children: React.ReactNode }) {
   return <div><dt>{nome}</dt><dd>{children || '—'}</dd></div>
 }
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; guardado?: string }> }
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; renda?: string; guardado?: string }> }
 
 export default async function Fracao({ params, searchParams }: Props) {
-  const [{ id }, { editar, guardado }, { linhas }, d] = await Promise.all([params, searchParams, lerResumo(), lerDefinicoes()])
+  const [{ id }, { editar, renda, guardado }, { linhas }, d] = await Promise.all([params, searchParams, lerResumo(), lerDefinicoes()])
   const linha = linhas.find(x => String(x.u.id) === id)
   if (!linha) notFound()
-  const { u, c, atual, prox } = linha
+  const { u, atual, prox, futuro } = linha
+  // ?editar=1 edita o inquilino atual; ?editar=c5 edita o contrato 5 (por exemplo, quem ainda vai entrar).
+  const c = u.contratos.find(x => editar === `c${x.id}`) ?? linha.c
   const modo = d.arredondamento as Arredondamento
-  const antigos = u.contratos.filter(x => x !== c)
+  const antigos = u.contratos.filter(x => x !== c && x !== futuro)
   const listas = <>
     <datalist id="tratamentos"><option value="Ex.mo Senhor" /><option value="Ex.ma Senhora" /><option value="Ex.mos Senhores" /></datalist>
     <datalist id="saudacoes"><option value="Exmo. Senhor," /><option value="Exma. Senhora," /><option value="Exmos. Senhores," /></datalist>
   </>
+
+  const r = u.contratos.flatMap(x => x.rendas).find(x => String(x.id) === renda)
+  if (r) return (
+    <>
+      <p><Link href={`/fracao/${u.id}`}>← Voltar sem guardar</Link></p>
+      <div className="cab"><h1>Editar renda</h1><span className="suave">{u.nome}</span></div>
+      <div className="cartao"><Formulario acao={guardarRenda} botao="Guardar alterações">
+        <input type="hidden" name="id" value={r.id} /><input type="hidden" name="unidade_id" value={u.id} />
+        <div className="grelha">
+          <label>Em vigor desde<input type="date" name="inicio" defaultValue={r.inicio} required /></label>
+          <label>Renda (€)<input name="valor" inputMode="decimal" defaultValue={euros(r.valor)} required /></label>
+          <label>Coeficiente (opcional)<input name="coeficiente" inputMode="decimal" defaultValue={r.coeficiente ? coefTexto(r.coeficiente) : ''} /></label>
+          <label>Data da carta (opcional)<input type="date" name="data_carta" defaultValue={r.data_carta ?? ''} /></label>
+          <label>Registo dos CTT (opcional)<input name="registo" defaultValue={r.registo} /></label>
+          <label className="larga">Nota<textarea name="nota" rows={2} defaultValue={r.nota} /></label>
+        </div>
+        <p className="suave peq">O próximo aumento conta um ano a partir de &quot;Em vigor desde&quot;.</p>
+      </Formulario></div>
+    </>
+  )
 
   if (editar) return (
     <>
@@ -107,7 +129,7 @@ export default async function Fracao({ params, searchParams }: Props) {
           </dl>
         </div>
         <div className="cartao"><h2>Histórico de rendas</h2>
-          <Historico c={c} modo={modo} />
+          <Historico c={c} modo={modo} uid={u.id} />
           <details style={{ marginTop: 16 }}><summary>Acrescentar renda à mão</summary>
             <Formulario key={c.rendas.length} acao={novaRenda} botao="Acrescentar">
               <input type="hidden" name="contrato_id" value={c.id} />
@@ -124,7 +146,12 @@ export default async function Fracao({ params, searchParams }: Props) {
 
       {u.notas && <div className="cartao"><h2>Notas da fração</h2><p className="notas">{u.notas}</p></div>}
 
-      <div className="cartao"><details open={!c}><summary>Novo inquilino</summary>
+      {futuro && <div className="cartao"><h2>Entra a {dataCurta(futuro.inicio)}: {futuro.inquilino}</h2>
+        <p>Renda inicial: € {futuro.rendas[0] ? euros(futuro.rendas[0].valor) : '—'}</p>
+        <div className="acoes"><Link className="botao sec mini" href={`/fracao/${u.id}?editar=c${futuro.id}`}>Editar</Link>
+          <Formulario acao={cancelarEntrada} botao="Cancelar entrada" classe="mau" mini confirmar={`Cancelar a entrada de ${futuro.inquilino}? Os dados deste inquilino são apagados.`}><input type="hidden" name="id" value={futuro.id} /></Formulario></div></div>}
+
+      {!futuro && <div className="cartao"><details open={!c}><summary>Novo inquilino</summary>
         {c && !c.fim && <p className="suave">Primeiro carrega em Editar e preenche o fim do contrato atual. O histórico fica guardado.</p>}
         <Formulario key={u.contratos.length} acao={novoContrato} botao="Registar inquilino">
           <input type="hidden" name="unidade_id" value={u.id} />
@@ -134,11 +161,11 @@ export default async function Fracao({ params, searchParams }: Props) {
             <label>Renda inicial (€)<input name="valor" inputMode="decimal" required /></label>
           </div>
         </Formulario>
-      </details></div>
+      </details></div>}
 
       {antigos.map(a => (
         <div className="cartao" key={a.id}><h2>{a.inquilino} <span className="suave">({dataCurta(a.inicio)} a {dataCurta(a.fim)})</span></h2>
-          <Historico c={a} modo={modo} /></div>
+          <Historico c={a} modo={modo} uid={u.id} /></div>
       ))}
     </>
   )

@@ -39,9 +39,8 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
               {a.tipo === 'nao' ? <td colSpan={5} className="suave">{a.motivo}</td> : <>
                 <td className="n">{euros(a.base.valor)}</td>
                 <td className="n"><b>{euros(a.valor)}</b><div className="suave peq">+{euros(a.valor - a.base.valor)}</div></td>
-                <td>{dataCurta(a.inicio)}</td>
-                <td>{dataCurta(a.limite)}{a.tipo === 'previsto' && a.limite < dia && <div><span className="et er">Prazo passado</span></div>}
-                  {a.tipo === 'previsto' && a.limite >= dia && a.limite <= somarDias(dia, 45) && <div><span className="et av">Enviar já</span></div>}</td>
+                <td>{dataCurta(a.inicio)}{a.inicio !== a.habitual && <div className="suave peq">Seria a {dataCurta(a.habitual)}, mas a carta já não chega a tempo. Se já a enviaste, regista a data verdadeira.</div>}</td>
+                <td>{dataCurta(a.limite)}{a.tipo === 'previsto' && a.limite >= dia && a.limite <= somarDias(dia, 45) && <div><span className="et av">Enviar já</span></div>}</td>
                 <td>{a.tipo === 'enviado' ? <>
                     <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
                     {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}

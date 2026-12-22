@@ -21,6 +21,8 @@ export type Aumento =
   | {
       tipo: 'previsto' | 'enviado'
       base: Renda; inicio: string; coeficiente: number; valor: number
+      /** Data em que começaria se a carta fosse a tempo. */
+      habitual: string
       limite: string; renda?: Renda
     }
 
@@ -107,36 +109,69 @@ export function eurosExtenso(v: number) {
   return c === 0 ? pe : e === 0 ? pc : `${pe} e ${pc}`
 }
 
-/** Contrato em vigor na data. Um contrato futuro já conta se não houver outro. */
+/** Contrato em vigor na data. Quem só entra mais tarde ainda não conta. */
 export function contratoAtivo(u: Unidade, data: string) {
-  return u.contratos.find(c => !c.fim || c.fim >= data)
+  return u.contratos.find(c => (!c.inicio || c.inicio <= data) && (!c.fim || c.fim >= data))
+}
+/** Próximo inquilino já registado, que entra depois da data. */
+export function contratoFuturo(u: Unidade, data: string) {
+  return u.contratos.filter(c => c.inicio && c.inicio > data).sort((a, b) => a.inicio!.localeCompare(b.inicio!))[0]
 }
 
 export function rendaEm(c: Contrato, data: string): Renda | undefined {
   return c.rendas.filter(r => r.inicio <= data).sort((a, b) => b.inicio.localeCompare(a.inicio))[0]
 }
 
+const ANTECEDENCIA = 30
+/** Dias a mais para o correio, quando é preciso escolher uma data nova. */
+const CORREIO = 7
+
+/**
+ * Data em que o aumento de um ano pode começar, se a carta for feita em `dia`.
+ * Se o prazo habitual já passou, é o primeiro dia de um mês que ainda o cumpra.
+ */
+function inicioPossivel(base: Renda, ano: number, dia: string) {
+  const umAno = noAno(base.inicio, Number(base.inicio.slice(0, 4)) + 1)
+  if (umAno > `${ano}-12-31`) return null
+  const habitual = umAno < `${ano}-01-01` ? `${ano}-01-01` : umAno
+  if (somarDias(habitual, -ANTECEDENCIA) >= dia) return { habitual, inicio: habitual }
+  const [a, m, d] = partes(somarDias(dia, ANTECEDENCIA + CORREIO))
+  const inicio = new Date(Date.UTC(a, d === 1 ? m - 1 : m, 1)).toISOString().slice(0, 10)
+  return inicio.startsWith(`${ano}-`) ? { habitual, inicio } : null
+}
+
 /**
  * Atualização de um contrato num ano civil (art. 1077.º do Código Civil):
  * só um ano depois do início ou da última atualização, com 30 dias de antecedência.
+ * `dia` é a data da carta.
  */
-export function aumentoDoAno(c: Contrato, ano: number, coef: number | null, modo: Arredondamento): Aumento {
+export function aumentoDoAno(c: Contrato, ano: number, coefDe: (ano: number) => number | null, modo: Arredondamento, dia: string): Aumento {
+  const nao = (motivo: string): Aumento => ({ tipo: 'nao', motivo })
   const rendas = [...c.rendas].sort((a, b) => a.inicio.localeCompare(b.inicio))
   const i = rendas.findIndex(r => r.inicio.startsWith(`${ano}-`))
-  if (i === 0) return { tipo: 'nao', motivo: `Primeira renda fixada em ${dataCurta(rendas[0].inicio)}` }
+  if (i === 0) return nao(`Primeira renda fixada em ${dataCurta(rendas[0].inicio)}`)
   if (i > 0) {
     const r = rendas[i], base = rendas[i - 1]
     return {
-      tipo: 'enviado', base, inicio: r.inicio, valor: r.valor, renda: r,
-      coeficiente: r.coeficiente ?? r.valor / base.valor, limite: somarDias(r.inicio, -30),
+      tipo: 'enviado', base, inicio: r.inicio, habitual: r.inicio, valor: r.valor, renda: r,
+      coeficiente: r.coeficiente ?? r.valor / base.valor, limite: somarDias(r.inicio, -ANTECEDENCIA),
     }
   }
   const base = rendas.filter(r => r.inicio < `${ano}-01-01`).at(-1)
-  if (!base) return { tipo: 'nao', motivo: 'Sem renda registada' }
-  const inicio = noAno(base.inicio, ano)
-  if (c.fim && c.fim < inicio) return { tipo: 'nao', motivo: `Contrato termina em ${dataCurta(c.fim)}` }
-  if (coef === null) return { tipo: 'nao', motivo: `Falta o coeficiente de ${ano}` }
+  if (!base) return nao('Sem renda registada')
+  if (base !== rendas.at(-1)) return nao('Não houve aumento neste ano')
+
+  // Sem o aumento do ano anterior, a conta partiria da renda errada.
+  const anterior = coefDe(ano - 1)
+  if (Number(base.inicio.slice(0, 4)) < ano - 1 && (anterior === null || anterior > 1) && inicioPossivel(base, ano - 1, dia)) {
+    return nao(`Trata primeiro do aumento de ${ano - 1}`)
+  }
+  const quando = inicioPossivel(base, ano, dia)
+  if (!quando) return nao(`Já não há tempo para aumentar em ${ano}`)
+  if (c.fim && c.fim < quando.inicio) return nao(`Contrato termina em ${dataCurta(c.fim)}`)
+  const coef = coefDe(ano)
+  if (coef === null) return nao(`Falta o coeficiente de ${ano}`)
   // Coeficiente abaixo de 1 (como em 2021) não obriga a baixar a renda.
-  if (coef <= 1) return { tipo: 'nao', motivo: 'O coeficiente deste ano não permite aumento' }
-  return { tipo: 'previsto', base, inicio, coeficiente: coef, valor: aplicar(base.valor, coef, modo), limite: somarDias(inicio, -30) }
+  if (coef <= 1) return nao('O coeficiente deste ano não permite aumento')
+  return { tipo: 'previsto', base, ...quando, coeficiente: coef, valor: aplicar(base.valor, coef, modo), limite: somarDias(quando.inicio, -ANTECEDENCIA) }
 }

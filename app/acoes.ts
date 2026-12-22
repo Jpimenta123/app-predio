@@ -79,6 +79,11 @@ export async function guardarFracao(_: Estado, f: FormData): Promise<Estado> {
     const inicio = data(f, 'inicio', 'início'), fim = data(f, 'fim', 'fim')
     if (inicio && fim && fim < inicio) throw new Invalido('O fim do contrato é anterior ao início.')
     const contrato = cid && [cid, uid, obrig(f, 'inquilino', 'inquilino'), txt(f, 'tratamento'), txt(f, 'saudacao'), txt(f, 'morada'), inicio, data(f, 'renegociacao', 'renegociação'), fim, txt(f, 'notas')]
+    if (cid) {
+      const [outro] = await q(`select inquilino from contratos where unidade_id=$1 and id<>$2
+        and coalesce(inicio, '0001-01-01') <= coalesce($4::date, '9999-12-31') and coalesce(fim, '9999-12-31') >= coalesce($3::date, '0001-01-01')`, [uid, cid, inicio, fim])
+      if (outro) throw new Invalido(`Estas datas sobrepõem-se ao contrato de ${outro.inquilino}.`)
+    }
     await tx(async q => {
       await q('update unidades set nome=$2, letra=$3, codigo=$4, notas=$5 where id=$1', unidade)
       if (contrato) await q('update contratos set inquilino=$3, tratamento=$4, saudacao=$5, morada=$6, inicio=$7, renegociacao=$8, fim=$9, notas=$10 where id=$1 and unidade_id=$2', contrato)
@@ -94,7 +99,7 @@ export async function novoContrato(_: Estado, f: FormData) {
     const uid = id(f, 'unidade_id'), inicio = dataObrig(f, 'inicio', 'início do contrato'), v = valor(f, 'valor')
     const inquilino = obrig(f, 'inquilino', 'inquilino')
     const [outro] = await q('select 1 from contratos where unidade_id=$1 and (fim is null or fim >= $2)', [uid, inicio])
-    if (outro) throw new Invalido('O contrato atual ainda está em vigor nessa data. Preenche primeiro o fim desse contrato.')
+    if (outro) throw new Invalido('Já há um contrato em vigor nessa data. Preenche primeiro o fim desse contrato.')
     await q(`with c as (insert into contratos (unidade_id, inquilino, tratamento, saudacao, morada, inicio) values ($1,$2,$3,$4,$5,$6) returning id)
              insert into rendas (contrato_id, inicio, valor, nota) select id, $6, $7, 'Renda inicial' from c`,
       [uid, inquilino, txt(f, 'tratamento'), txt(f, 'saudacao'), txt(f, 'morada'), inicio, v])
@@ -109,6 +114,20 @@ export async function novaRenda(_: Estado, f: FormData) {
       [id(f, 'contrato_id'), dataObrig(f, 'inicio', 'data de início'), valor(f, 'valor'), c ? coef(f, 'coeficiente') : null, txt(f, 'nota')])
     return 'Renda acrescentada.'
   })
+}
+export async function guardarRenda(_: Estado, f: FormData): Promise<Estado> {
+  const r = await fazer(async () => {
+    const c = txt(f, 'coeficiente')
+    await q('update rendas set inicio=$2, valor=$3, coeficiente=$4, nota=$5, data_carta=$6, registo=$7 where id=$1',
+      [id(f), dataObrig(f, 'inicio', 'data de início'), valor(f, 'valor'), c ? coef(f, 'coeficiente') : null, txt(f, 'nota'), data(f, 'data_carta', 'data da carta'), txt(f, 'registo')])
+    return 'ok'
+  })
+  if (r?.ok) redirect(`/fracao/${Number(f.get('unidade_id'))}?guardado=1`)
+  return r
+}
+/** Só para quem ainda não entrou; os outros contratos ficam sempre no histórico. */
+export async function cancelarEntrada(_: Estado, f: FormData) {
+  return fazer(async () => { await q('delete from contratos where id=$1 and inicio > $2', [id(f), hoje()]); return 'Entrada cancelada.' })
 }
 export async function apagarRenda(_: Estado, f: FormData) {
   return fazer(async () => { await q('delete from rendas where id=$1', [id(f)]); return 'Apagada.' })
@@ -138,8 +157,9 @@ export async function marcarEnviada(_: Estado, f: FormData) {
     const [us, ks, d] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
     const c = us.map(u => contratoAtivo(u, hoje())).find(c => c?.id === cid)
     if (!c) throw new Invalido('Contrato não encontrado.')
-    const a = aumentoDoAno(c, ano, ks.find(k => k.ano === ano)?.valor ?? null, d.arredondamento as Arredondamento)
-    if (a.tipo !== 'previsto') throw new Invalido('Este aumento já está registado ou não se aplica.')
+    const a = aumentoDoAno(c, ano, y => ks.find(k => k.ano === y)?.valor ?? null, d.arredondamento as Arredondamento, dc)
+    if (a.tipo === 'nao') throw new Invalido(`${a.motivo}.`)
+    if (a.tipo === 'enviado') throw new Invalido('Este aumento já está registado.')
     await q('insert into rendas (contrato_id, inicio, valor, coeficiente, data_carta, registo) values ($1,$2,$3,$4,$5,$6)',
       [cid, a.inicio, a.valor.toFixed(2), a.coeficiente.toFixed(4), dc, txt(f, 'registo')])
     return 'Registada.'

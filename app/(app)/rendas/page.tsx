@@ -16,10 +16,11 @@ export default async function Rendas() {
       </div>
       <div className="cartao rolar"><table>
         <thead><tr><th>Fração</th><th>Inquilino</th><th>Início do contrato</th><th>Renegociação</th><th className="n">Renda atual</th><th>Próximo aumento</th><th className="n">Nova renda</th></tr></thead>
-        <tbody>{linhas.map(({ u, c, atual, prox }) => (
+        <tbody>{linhas.map(({ u, c, futuro: entra, atual, prox }) => (
           <tr key={u.id}>
             <td><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{u.codigo}</div></td>
-            <td>{c ? c.inquilino : <span className="et av">Vaga</span>}</td>
+            <td>{c ? c.inquilino : <span className="et av">Vaga</span>}
+              {entra && <div className="suave peq">Entra {entra.inquilino} a {dataCurta(entra.inicio)}</div>}</td>
             <td>{c ? dataCurta(c.inicio) : ''}</td>
             <td>{c?.renegociacao ? dataCurta(c.renegociacao) : ''}</td>
             <td className="n">{atual ? euros(atual.valor) : ''}</td>

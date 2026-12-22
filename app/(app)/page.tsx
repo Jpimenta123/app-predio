@@ -12,6 +12,8 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
         <b>{l.u.nome}</b>
         <span className="quem">{l.c ? l.c.inquilino : 'Vaga'}</span>
         {l.atual && <span className="quanto">€ {euros(l.atual.valor)}</span>}
+        {l.c?.fim && <span className="et av">Sai a {dataCurta(l.c.fim)}</span>}
+        {l.futuro && <span className="et">Entra {l.futuro.inquilino} a {dataCurta(l.futuro.inicio)}</span>}
         {l.urgente && <span className="et av">Enviar carta</span>}
       </span>
     </Link>

@@ -4,7 +4,7 @@ import test from 'node:test'
 import { escreverCarta } from '../lib/carta.ts'
 import { lugar } from '../lib/planta.ts'
 import { extrair } from '../lib/coeficiente.ts'
-import { aplicar, aumentoDoAno, eurosExtenso, lerNumero, type Contrato } from '../lib/rendas.ts'
+import { aplicar, aumentoDoAno, contratoAtivo, contratoFuturo, eurosExtenso, lerNumero, type Contrato, type Unidade } from '../lib/rendas.ts'
 
 test('arredonda ao cêntimo', () => {
   assert.equal(aplicar(283.22, 1.0256), 290.47)
@@ -35,14 +35,48 @@ test('lê números escritos à portuguesa', () => {
 const contrato = (rendas: [string, number][], fim: string | null = null) =>
   ({ fim, rendas: rendas.map(([inicio, valor], id) => ({ id, inicio, valor, coeficiente: null, nota: '', data_carta: null, registo: '' })) }) as unknown as Contrato
 
+const coefs: Record<number, number> = { 2021: 0.9997, 2026: 1.0224, 2027: 1.0256, 2028: 1.03 }
+const aum = (c: Contrato, ano: number, dia = '2026-12-22', k = coefs) => aumentoDoAno(c, ano, a => k[a] ?? null, 'proximo', dia)
+
 test('regras do aumento anual', () => {
-  const a = aumentoDoAno(contrato([['2026-07-01', 1200]]), 2027, 1.0256, 'proximo')
+  const c = contrato([['2026-07-01', 1200]])
+  const a = aum(c, 2027)
   assert.ok(a.tipo === 'previsto' && a.inicio === '2027-07-01' && a.limite === '2027-06-01' && a.valor === 1230.72)
-  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]]), 2026, 1.0224, 'proximo').tipo, 'nao')
-  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]]), 2027, null, 'proximo').tipo, 'nao')
-  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]]), 2027, 0.9997, 'proximo').tipo, 'nao')
-  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200]], '2027-03-31'), 2027, 1.0256, 'proximo').tipo, 'nao')
-  assert.equal(aumentoDoAno(contrato([['2026-07-01', 1200], ['2027-07-01', 1230.72]]), 2027, 1.0256, 'proximo').tipo, 'enviado')
+  assert.equal(aum(c, 2026).tipo, 'nao')
+  assert.equal(aum(c, 2027, undefined, {}).tipo, 'nao')
+  assert.equal(aum(c, 2027, undefined, { 2027: 0.9997 }).tipo, 'nao')
+  assert.equal(aum(contrato([['2026-07-01', 1200]], '2027-03-31'), 2027).tipo, 'nao')
+  assert.equal(aum(contrato([['2026-07-01', 1200], ['2027-07-01', 1230.72]]), 2027).tipo, 'enviado')
+})
+
+test('carta atrasada passa para um mês que cumpre o prazo', () => {
+  const c = contrato([['2026-02-01', 100]])
+  const inicio = (dia: string, ano = 2027) => { const a = aum(c, ano, dia); return a.tipo === 'nao' ? a.motivo : a.inicio }
+  assert.equal(inicio('2027-01-02'), '2027-02-01')
+  assert.equal(inicio('2027-01-03'), '2027-03-01')
+  assert.equal(inicio('2027-01-20'), '2027-03-01')
+  assert.equal(inicio('2027-01-23'), '2027-03-01')
+  assert.equal(inicio('2027-01-24'), '2027-04-01')
+  assert.equal(inicio('2027-12-01'), 'Já não há tempo para aumentar em 2027')
+  assert.equal(inicio('2027-12-01', 2028), '2028-01-01')
+})
+
+test('não salta o aumento do ano anterior', () => {
+  const c = contrato([['2026-11-01', 1000]])
+  assert.deepEqual(aum(c, 2028), { tipo: 'nao', motivo: 'Trata primeiro do aumento de 2027' })
+  // Um ano com coeficiente que não permite aumento não bloqueia o seguinte.
+  assert.equal(aum(c, 2028, undefined, { 2027: 0.9997, 2028: 1.03 }).tipo, 'previsto')
+  const feito = aum(contrato([['2026-11-01', 1000], ['2027-11-01', 1025.6]]), 2028)
+  assert.ok(feito.tipo === 'previsto' && feito.valor === 1056.37)
+})
+
+test('troca de inquilino marcada com antecedência', () => {
+  const velho = { inquilino: 'velho', inicio: '2020-01-01', fim: '2027-01-31' }, novo = { inquilino: 'novo', inicio: '2027-02-01', fim: null }
+  const u = { contratos: [novo, velho] } as unknown as Unidade
+  assert.equal(contratoAtivo(u, '2027-01-31')?.inquilino, 'velho')
+  assert.equal(contratoFuturo(u, '2027-01-31')?.inquilino, 'novo')
+  assert.equal(contratoAtivo(u, '2027-02-01')?.inquilino, 'novo')
+  assert.equal(contratoFuturo(u, '2027-02-01'), undefined)
 })
 
 test('lê o coeficiente do texto de um site', () => {
@@ -59,7 +93,7 @@ test('cartas iguais às originais', { skip: !existsSync(originais) }, () => {
   const k = d.coeficientes.find((x: any) => x.ano === 2027)
   let n = 0
   for (const u of d.unidades) for (const c of u.contratos) {
-    const a = aumentoDoAno(c, 2027, k.valor, 'proximo')
+    const a = aumentoDoAno(c, 2027, () => k.valor, 'proximo', '2026-12-22')
     assert.ok(a.tipo === 'previsto')
     const corpo = escreverCarta(d.definicoes, u, c, a, k, '2026-12-22').corpo.map(p => p.map(x => x.t).join(''))
     // A carta da fração P foi escrita com outras palavras nos dois últimos parágrafos.
