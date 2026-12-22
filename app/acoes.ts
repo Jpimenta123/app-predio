@@ -171,6 +171,16 @@ export async function apagarRenda(_: Estado, f: FormData) {
   return fazer(async () => { await q('delete from rendas where id=$1', [id(f)]); return 'Apagada.' })
 }
 
+/** Anula de uma vez as cartas de um ano marcadas com a mesma data. Não toca nas que já estão a ser pagas nem nas que têm rendas posteriores. */
+export async function anularEnvios(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const r = await q(`delete from rendas r where data_carta=$1 and pago_desde is null and extract(year from inicio)=$2
+      and not exists (select 1 from rendas x where x.contrato_id=r.contrato_id and x.inicio>r.inicio) returning id`,
+      [dataObrig(f, 'data_carta', 'data da carta'), id(f, 'ano')])
+    return r.length === 1 ? '1 carta anulada.' : `${r.length} cartas anuladas.`
+  })
+}
+
 export async function guardarCoeficiente(_: Estado, f: FormData) {
   return fazer(async () => {
     const ano = id(f, 'ano')

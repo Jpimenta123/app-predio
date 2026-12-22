@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { apagarRenda, marcarEnviada } from '@/app/acoes'
+import { anularEnvios, apagarRenda, marcarEnviada } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { lerAumentos } from '@/lib/lote'
 import { coefTexto, dataCurta, euros, hoje, mesAno, percentagem, situacao, somarDias } from '@/lib/rendas'
@@ -14,6 +14,9 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
   const ano = pedido >= 2000 && pedido <= 2100 ? pedido : Number(dia.slice(5, 7)) >= 9 ? atual + 1 : atual
   const { linhas, k } = await lerAumentos(ano)
   const pintadas = linhas.map(l => ({ ...l, sit: situacao(l.a, dia) }))
+  const porData = Map.groupBy(linhas.flatMap(l => (l.a.tipo === 'enviado' && l.a.renda?.data_carta && !l.a.renda.pago_desde ? [{ nome: l.u.nome, data: l.a.renda.data_carta }] : [])), x => x.data)
+  // Só na semana seguinte à data da carta, enquanto pode ter sido engano.
+  const varias = [...porData].filter(([d, xs]) => xs.length > 1 && d >= somarDias(dia, -7))
   const comCarta = linhas.filter(l => l.a.tipo === 'previsto' && !l.falta.length)
 
   return (
@@ -36,6 +39,10 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
           <label>Data das cartas<input form="cartas" type="date" name="data" defaultValue={dia} required /></label>
           <button form="cartas" disabled={!comCarta.length}>Ver cartas escolhidas</button>
         </div>
+        {varias.map(([d, xs]) => (
+          <div key={d} className="caixa anular"><span>{xs.length} cartas marcadas como enviadas em {dataCurta(d)}. Foi engano?</span>
+            <Formulario acao={anularEnvios} botao={`Anular as ${xs.length}`} classe="mau" mini confirmar={`Anular o envio destas ${xs.length} cartas?\n\n${xs.map(x => x.nome).join(', ')}\n\nVoltam a "Marcar como enviada". O resto não muda.`}>
+              <input type="hidden" name="ano" value={ano} /><input type="hidden" name="data_carta" value={d} /></Formulario></div>))}
         <ul className="legenda">
           <li className="verde">Já paga a nova renda</li>
           <li className="amarelo">Está na altura de enviar a carta ou de confirmar o pagamento</li>
