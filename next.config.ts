@@ -2,6 +2,8 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   serverExternalPackages: ['pg', '@electric-sql/pglite'],
+  // Anexos das despesas até 4 MB; o Vercel não aceita pedidos maiores do que 4,5 MB.
+  experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [{

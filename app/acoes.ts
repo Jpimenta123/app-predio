@@ -1,9 +1,11 @@
 'use server'
+import { createHash } from 'node:crypto'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q, tx } from '@/lib/bd'
+import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q, tx, type Consulta } from '@/lib/bd'
 import { procurarCoeficiente } from '@/lib/coeficiente'
+import { lerValor, MAX_ANEXO, tipoReal } from '@/lib/despesas'
 import { exigirSessao } from '@/lib/entrada'
 import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero, type Arredondamento } from '@/lib/rendas'
 import { COOKIE, criarSessao, DURACAO, palavraCerta } from '@/lib/sessao'
@@ -93,6 +95,7 @@ export async function guardarFracao(_: Estado, f: FormData): Promise<Estado> {
       if (outro) throw new Invalido(`Estas datas sobrepõem-se ao contrato de ${outro.inquilino}.`)
     }
     await tx(async q => {
+      await q('update despesas set onde=$2 where onde=(select nome from unidades where id=$1)', [uid, unidade[1]])
       await q('update unidades set nome=$2, letra=$3, codigo=$4, notas=$5 where id=$1', unidade)
       if (contrato) await q('update contratos set inquilino=$3, tratamento=$4, saudacao=$5, morada=$6, inicio=$7, renegociacao=$8, fim=$9, notas=$10 where id=$1 and unidade_id=$2', contrato)
     })
@@ -197,6 +200,62 @@ export async function marcarEnviada(_: Estado, f: FormData) {
     await q('insert into rendas (contrato_id, inicio, valor, coeficiente, data_carta, registo) values ($1,$2,$3,$4,$5,$6)',
       [cid, a.inicio, a.valor.toFixed(2), a.coeficiente.toFixed(4), dc, txt(f, 'registo')])
     return 'Registada.'
+  })
+}
+
+/** Lê e confirma os campos de uma despesa, e o ficheiro, se houver. */
+async function camposDespesa(f: FormData) {
+  const valor = lerValor(txt(f, 'valor'))
+  if (!valor || Math.abs(valor) > 9999999) throw new Invalido('O valor não é válido.')
+  const campos = [dataObrig(f, 'data', 'data'), obrig(f, 'descricao', 'descrição').slice(0, 200), obrig(f, 'onde', 'andar').slice(0, 100), valor.toFixed(2)]
+  const fich = f.get('anexo')
+  if (!(fich instanceof File) || !fich.size) return { campos, anexo: null }
+  if (fich.size > MAX_ANEXO) throw new Invalido('O anexo tem mais de 4 MB.')
+  const dados = Buffer.from(await fich.arrayBuffer()), tipo = tipoReal(dados)
+  if (!tipo) throw new Invalido('O anexo tem de ser PDF, JPG ou PNG.')
+  // As fotografias chegam reduzidas; a marca que vem do browser é a do ficheiro original.
+  const m = txt(f, 'marca'), marca = /^[0-9a-f]{64}$/.test(m) ? m : createHash('sha256').update(dados).digest('hex')
+  return { campos, anexo: { marca, nome: fich.name.slice(0, 200), tipo, dados } }
+}
+type AnexoNovo = Awaited<ReturnType<typeof camposDespesa>>['anexo']
+const guardarAnexo = async (q: Consulta, a: AnexoNovo) => {
+  if (a) await q('insert into anexos (marca, nome, tipo, dados) values ($1,$2,$3,$4) on conflict (marca) do nothing', [a.marca, a.nome, a.tipo, a.dados])
+}
+const limparAnexo = (q: Consulta, marca?: string | null) =>
+  q('delete from anexos where marca=$1 and not exists (select 1 from despesas where anexo=$1)', [marca ?? ''])
+
+export async function guardarDespesa(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const { campos, anexo } = await camposDespesa(f)
+    await tx(async q => {
+      await guardarAnexo(q, anexo)
+      await q('insert into despesas (data, descricao, onde, valor, anexo) values ($1,$2,$3,$4,$5)', [...campos, anexo?.marca ?? null])
+    })
+    return 'Guardada.'
+  })
+}
+export async function editarDespesa(_: Estado, f: FormData): Promise<Estado> {
+  const r = await fazer(async () => {
+    const did = id(f), { campos, anexo } = await camposDespesa(f)
+    await tx(async q => {
+      const [antes] = await q('select anexo from despesas where id=$1', [did])
+      if (!antes) throw new Invalido('Esta despesa já não existe.')
+      await guardarAnexo(q, anexo)
+      await q('update despesas set data=$2, descricao=$3, onde=$4, valor=$5, anexo=coalesce($6, anexo) where id=$1', [did, ...campos, anexo?.marca ?? null])
+      if (anexo) await limparAnexo(q, antes.anexo)
+    })
+    return 'ok'
+  })
+  if (r?.ok) redirect(`/despesas?ano=${txt(f, 'data').slice(0, 4)}`)
+  return r
+}
+export async function apagarDespesa(_: Estado, f: FormData) {
+  return fazer(async () => {
+    await tx(async q => {
+      const [d] = await q('delete from despesas where id=$1 returning anexo', [id(f)])
+      await limparAnexo(q, d?.anexo)
+    })
+    return 'Apagada.'
   })
 }
 

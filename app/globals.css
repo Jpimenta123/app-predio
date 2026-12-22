@@ -147,3 +147,19 @@ tr:is(.amarelo, .vermelho) .et:is(.av, .er) { background: var(--cor); color: #2b
 /* Texto que se edita no próprio sítio */
 .texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 8px } td.nota { min-width: 200px }
 button.lig { background: none; border: 0; padding: 4px 0; font-size: 14px; color: var(--azul); text-decoration: underline; text-underline-offset: 3px } button.lig:hover { background: none; color: var(--azul-escuro) }
+
+/* Despesas */
+.anos { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 14px; padding: 2px 2px 8px }
+.anos a { flex: none; min-width: 130px; padding: 10px 16px; background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; text-decoration: none; color: var(--suave) } .anos a:hover { border-color: var(--azul) }
+.anos b { display: block; font-size: 18px; color: var(--azul-escuro) } .anos a[aria-current] { background: var(--azul); border-color: var(--azul); color: #dce8f7 } .anos a[aria-current] b { color: #fff }
+.largar.arrasta { outline: 3px dashed var(--azul); background: var(--azul-claro) }
+.rascunhos { list-style: none; margin: 20px 0 16px; padding: 0; border-top: 1px solid var(--linha) }
+.rascunhos li { display: grid; grid-template-columns: 20px 155px minmax(0, 1fr) 170px 120px; gap: 8px 12px; align-items: end; padding: 14px 0; border-bottom: 1px solid var(--linha) }
+.rascunhos li > input[type=checkbox] { margin-bottom: 12px } .rascunhos .fora > label { opacity: .5 }
+.pe { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; overflow-wrap: anywhere } .pe .lig { margin-left: auto }
+.junta { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; cursor: pointer } .junta:focus-within { outline: 3px solid var(--telha); outline-offset: 2px }
+.porandar { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 40px } .porandar div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--linha) } .porandar dd { margin: 0; font-weight: 600 }
+@media (max-width: 820px) {
+  .rascunhos li { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr); align-items: start } .rascunhos li > input[type=checkbox] { margin: 28px 0 0 } .rascunhos label { min-width: 0 }
+  .rascunhos .desc { grid-column: 2 / -1; grid-row: 1 } .rascunhos li > label:nth-of-type(1) { grid-column: 2; grid-row: 2 } .rascunhos li > label:nth-of-type(4) { grid-column: 3; grid-row: 2 } .rascunhos li > label:nth-of-type(3) { grid-column: 2 / -1; grid-row: 3 }
+}

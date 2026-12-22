@@ -23,7 +23,7 @@ export default async function Definicoes() {
         </Formulario>
       </div>
       <div className="cartao"><h2>Cópia de segurança</h2>
-        <p className="suave">Guarda todos os dados num ficheiro. Contém dados pessoais dos inquilinos, por isso guarda-o num sítio seguro.</p>
+        <p className="suave">Guarda todos os dados num ficheiro, exceto os documentos anexados às despesas. Contém dados pessoais dos inquilinos, por isso guarda-o num sítio seguro.</p>
         <p><a className="botao sec" href="/api/copia">Descarregar cópia</a></p>
         <details><summary>Carregar dados de uma cópia</summary>
           <Formulario acao={reporCopia} botao="Substituir os dados" classe="mau" confirmar="Isto substitui todos os dados que estão no site pelos do ficheiro. Continuar?">

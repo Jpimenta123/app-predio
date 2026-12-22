@@ -6,6 +6,7 @@ const PAGINAS = [
   { para: '/', nome: 'Prédio', tambem: '/fracao' },
   { para: '/rendas', nome: 'Rendas' },
   { para: '/aumentos', nome: 'Aumentos e cartas', tambem: '/cartas' },
+  { para: '/despesas', nome: 'Despesas' },
   { para: '/definicoes', nome: 'Definições' },
 ]
 
