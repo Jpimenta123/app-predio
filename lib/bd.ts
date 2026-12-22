@@ -23,6 +23,8 @@ const ESQUEMA = [
     dr_numero text not null default '', data_dr date)`,
   `create table if not exists definicoes (chave text primary key, valor text not null)`,
   `create table if not exists tentativas (ip text not null, quando timestamptz not null default now())`,
+  // Correção de um nome que vinha incompleto do Excel.
+  `update unidades set nome = 'Garagem 6' where nome = 'Garagem' and codigo = '5275F'`,
 ]
 
 async function abrir(): Promise<BD> {

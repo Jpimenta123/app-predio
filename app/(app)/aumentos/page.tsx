@@ -19,7 +19,10 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
         <span><Link href={`/aumentos?ano=${ano - 1}`}>← {ano - 1}</Link> · <Link href={`/aumentos?ano=${ano + 1}`}>{ano + 1} →</Link></span></div>
 
       <div className="cartao"><h2>1. Coeficiente {k && <span className="et ok">{coefTexto(k.valor)} ({percentagem(k.valor)})</span>}</h2>
-        <Coeficiente key={ano} ano={ano} k={k} /></div>
+        {k?.aviso && k.dr_numero ? <>
+          <p className="suave">Aviso n.º {k.aviso}, Diário da República n.º {k.dr_numero} de {dataCurta(k.data_dr)}</p>
+          <details><summary>Alterar ou procurar outra vez</summary><Coeficiente key={ano} ano={ano} k={k} /></details>
+        </> : <Coeficiente key={ano} ano={ano} k={k} />}</div>
 
       {/* Fora da tabela porque cada linha já tem o seu formulário. */}
       <form id="cartas" action="/cartas" method="get"><input type="hidden" name="ano" value={ano} /></form>
@@ -35,13 +38,13 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
           <tbody>{linhas.map(({ u, c, a, falta }) => (
             <tr key={c.id}>
               <td>{a.tipo === 'previsto' && !falta.length && <input form="cartas" type="checkbox" name="c" value={c.id} aria-label={`Escolher ${u.nome}`} defaultChecked={a.limite >= dia && a.limite <= somarDias(dia, 45)} />}</td>
-              <td><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
-              {a.tipo === 'nao' ? <td colSpan={5} className="suave">{a.motivo}</td> : <>
-                <td className="n">{euros(a.base.valor)}</td>
-                <td className="n"><b>{euros(a.valor)}</b><div className="suave peq">+{euros(a.valor - a.base.valor)}</div></td>
-                <td>{dataCurta(a.inicio)}{a.inicio !== a.habitual && <div className="suave peq">Seria a {dataCurta(a.habitual)}, mas a carta já não chega a tempo. Se já a enviaste, regista a data verdadeira.</div>}</td>
-                <td>{dataCurta(a.limite)}{a.tipo === 'previsto' && a.limite >= dia && a.limite <= somarDias(dia, 45) && <div><span className="et av">Enviar já</span></div>}</td>
-                <td>{a.tipo === 'enviado' ? <>
+              <td className="titulo"><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
+              {a.tipo === 'nao' ? <td colSpan={5} className="suave bloco">{a.motivo}</td> : <>
+                <td className="n" data-t="Renda atual">{euros(a.base.valor)}</td>
+                <td className="n" data-t="Nova renda"><div><b>{euros(a.valor)}</b><div className="suave peq">+{euros(a.valor - a.base.valor)}</div></div></td>
+                <td data-t="Em vigor em"><div>{dataCurta(a.inicio)}{a.inicio !== a.habitual && <div className="suave peq">Seria a {dataCurta(a.habitual)}, mas a carta já não chega a tempo. Se já a enviaste, regista a data verdadeira.</div>}</div></td>
+                <td data-t="Receber até"><div>{dataCurta(a.limite)}{a.tipo === 'previsto' && a.limite >= dia && a.limite <= somarDias(dia, 45) && <div><span className="et av">Enviar já</span></div>}</div></td>
+                <td className="bloco">{a.tipo === 'enviado' ? <>
                     <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
                     {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}
                     {a.renda!.data_carta && <div className="acoes" style={{ marginTop: 6 }}>

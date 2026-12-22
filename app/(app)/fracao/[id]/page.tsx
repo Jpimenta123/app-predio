@@ -26,20 +26,20 @@ function Historico({ c, modo, uid }: { c: Contrato; modo: Arredondamento; uid: n
         const dif = certo === null ? 0 : Math.round((r.valor - certo) * 100)
         return (
           <tr key={r.id}>
-            <td>{dataCurta(r.inicio)} {r.inicio > dia && <span className="et">Futura</span>}</td>
-            <td className="n">{euros(r.valor)}{Math.abs(dif) > 1 && <div><span className="et av">Pela conta: {euros(certo!)}</span></div>}</td>
-            <td className="n">{r.coeficiente ? coefTexto(r.coeficiente) : ''}</td>
-            <td>{r.data_carta && <>{dataCurta(r.data_carta)}<div className="suave peq">{r.registo}</div></>}</td>
-            <td className="notas peq">{r.nota}</td>
-            <td><div className="acoes"><Link className="botao sec mini" href={`/fracao/${uid}?renda=${r.id}`}>Editar</Link><Formulario acao={apagarRenda} botao="Apagar" classe="mau" mini confirmar={`Apagar a renda de € ${euros(r.valor)}, em vigor desde ${dataCurta(r.inicio)}? Não dá para desfazer.`}><input type="hidden" name="id" value={r.id} /></Formulario></div></td>
+            <td className="titulo">{dataCurta(r.inicio)} {r.inicio > dia && <span className="et">Futura</span>}</td>
+            <td className="n" data-t="Renda"><div>{euros(r.valor)}{Math.abs(dif) > 1 && <div><span className="et av">Pela conta: {euros(certo!)}</span></div>}</div></td>
+            <td className="n" data-t="Coeficiente">{r.coeficiente ? coefTexto(r.coeficiente) : '—'}</td>
+            <td className="bloco">{r.data_carta && <>{dataCurta(r.data_carta)}<div className="suave peq">{r.registo}</div></>}</td>
+            <td className="notas peq bloco">{r.nota}</td>
+            <td className="bloco"><div className="acoes"><Link className="botao sec mini" href={`/fracao/${uid}?renda=${r.id}`}>Editar</Link><Formulario acao={apagarRenda} botao="Apagar" classe="mau" mini confirmar={`Apagar a renda de € ${euros(r.valor)}, em vigor desde ${dataCurta(r.inicio)}? Não dá para desfazer.`}><input type="hidden" name="id" value={r.id} /></Formulario></div></td>
           </tr>)
       }).reverse()}</tbody>
     </table></div>
   )
 }
 
-function Dado({ nome, children }: { nome: string; children: React.ReactNode }) {
-  return <div><dt>{nome}</dt><dd>{children || '—'}</dd></div>
+function Dado({ nome, children, classe }: { nome: string; children: React.ReactNode; classe?: string }) {
+  return <div className={classe}><dt>{nome}</dt><dd>{children || '—'}</dd></div>
 }
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; renda?: string; guardado?: string }> }
@@ -118,7 +118,7 @@ export default async function Fracao({ params, searchParams }: Props) {
       {c ? <>
         <div className="cartao"><h2>{c.inquilino}</h2>
           <dl className="dados">
-            <Dado nome="Renda atual">{atual && <b>€ {euros(atual.valor)}</b>}</Dado>
+            <Dado nome="Renda atual" classe="renda">{atual && <b>€ {euros(atual.valor)}</b>}</Dado>
             <Dado nome="Próximo aumento">{prox && <>€ {euros(prox.valor)} em {dataCurta(prox.inicio)}{' '}
               <Link className="peq" href={`/aumentos?ano=${prox.inicio.slice(0, 4)}`}>{prox.tipo === 'enviado' ? 'Carta enviada' : 'Tratar da carta'}</Link></>}</Dado>
             <Dado nome="Início do contrato">{c.inicio && dataCurta(c.inicio)}</Dado>
