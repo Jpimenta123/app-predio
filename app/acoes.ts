@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerDefinicoes, lerUnidades, q, tx, type Consulta } from '@/lib/bd'
+import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerUnidades, q, tx, type Consulta } from '@/lib/bd'
 import { procurarCoeficiente } from '@/lib/coeficiente'
 import { lerValor, MAX_ANEXO, tipoReal } from '@/lib/despesas'
 import { TIPOS_IMPOSTO } from '@/lib/impostos'
 import { exigirSessao } from '@/lib/entrada'
-import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero, type Arredondamento } from '@/lib/rendas'
+import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero } from '@/lib/rendas'
 import { COOKIE, criarSessao, DURACAO, palavraCerta } from '@/lib/sessao'
 import type { Estado } from './formulario'
 
@@ -192,10 +192,10 @@ export async function procurar(ano: number) {
 export async function marcarEnviada(_: Estado, f: FormData) {
   return fazer(async () => {
     const cid = id(f, 'contrato_id'), ano = id(f, 'ano'), dc = dataObrig(f, 'data_carta', 'data da carta')
-    const [us, ks, d] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
+    const [us, ks] = await Promise.all([lerUnidades(), lerCoeficientes()])
     const c = us.map(u => contratoAtivo(u, hoje())).find(c => c?.id === cid)
     if (!c) throw new Invalido('Contrato não encontrado.')
-    const a = aumentoDoAno(c, ano, y => ks.find(k => k.ano === y)?.valor ?? null, d.arredondamento as Arredondamento, dc)
+    const a = aumentoDoAno(c, ano, y => ks.find(k => k.ano === y)?.valor ?? null, dc)
     if (a.tipo === 'nao') throw new Invalido(`${a.motivo}.`)
     if (a.tipo === 'enviado') throw new Invalido('Este aumento já está registado.')
     await q('insert into rendas (contrato_id, inicio, valor, coeficiente, data_carta, registo) values ($1,$2,$3,$4,$5,$6)',
@@ -328,8 +328,7 @@ export async function apagarImposto(_: Estado, f: FormData) {
 export async function guardarDefinicoes(_: Estado, f: FormData) {
   return fazer(async () => {
     for (const k of Object.keys(DEFINICOES_VAZIAS)) {
-      const v = k === 'arredondamento' ? (txt(f, k) === 'cima' ? 'cima' : 'proximo') : txt(f, k)
-      await q('insert into definicoes (chave, valor) values ($1,$2) on conflict (chave) do update set valor=excluded.valor', [k, v])
+      await q('insert into definicoes (chave, valor) values ($1,$2) on conflict (chave) do update set valor=excluded.valor', [k, txt(f, k)])
     }
     return 'Definições guardadas.'
   })

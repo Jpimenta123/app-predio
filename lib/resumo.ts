@@ -1,16 +1,16 @@
 import 'server-only'
-import { lerCoeficientes, lerDefinicoes, lerUnidades } from './bd'
-import { aumentoDoAno, contratoAtivo, contratoFuturo, hoje, porConfirmar, rendaEm, situacao, type Arredondamento } from './rendas'
+import { lerCoeficientes, lerUnidades } from './bd'
+import { aumentoDoAno, contratoAtivo, contratoFuturo, hoje, porConfirmar, rendaEm, situacao } from './rendas'
 
 /** Situação de hoje de cada fração, com o próximo aumento. */
 export async function lerResumo() {
-  const [us, ks, d] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
+  const [us, ks] = await Promise.all([lerUnidades(), lerCoeficientes()])
   const dia = hoje(), ano = Number(dia.slice(0, 4))
   const linhas = us.map(u => {
     const c = contratoAtivo(u, dia)
     // O primeiro aumento que o inquilino ainda não paga.
     const a = c && [ano - 1, ano, ano + 1]
-      .map(x => aumentoDoAno(c, x, y => ks.find(k => k.ano === y)?.valor ?? null, d.arredondamento as Arredondamento, dia))
+      .map(x => aumentoDoAno(c, x, y => ks.find(k => k.ano === y)?.valor ?? null, dia))
       .find(x => x.tipo !== 'nao' && (x.renda?.data_carta ? porConfirmar(x.renda) : x.inicio > dia))
     const prox = a && a.tipo !== 'nao' ? a : undefined
     const sit = situacao(prox ?? { tipo: 'nao', motivo: '' }, dia)

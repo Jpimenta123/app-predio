@@ -53,7 +53,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 **Aumentos** (art. 1077.º do Código Civil)
 - Um ano desde a última renda, e a carta tem de chegar 30 dias antes.
 - Uma carta atrasada empurra o aumento para o primeiro mês que cumpre o prazo.
-- Arredonda ao cêntimo mais próximo, como no Excel; em Definições pode mudar-se para o cêntimo acima (art. 25.º do NRAU).
+- Arredonda sempre ao cêntimo mais próximo, como no Excel. A opção do cêntimo acima (art. 25.º do NRAU) foi retirada a pedido da dona.
 - Coeficiente de 2027: 1,0256 (Aviso n.º 24199/2026/2, DR n.º 191 de 01/10/2026).
 - Só se prepara um ano depois de registado o anterior.
 

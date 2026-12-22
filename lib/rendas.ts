@@ -16,7 +16,6 @@ export type Unidade = {
 export type Coeficiente = {
   ano: number; valor: number; aviso: string; data_aviso: string | null; dr_numero: string; data_dr: string | null
 }
-export type Arredondamento = 'proximo' | 'cima'
 
 export type Aumento =
   | { tipo: 'nao'; motivo: string }
@@ -82,10 +81,10 @@ export function lerNumero(s: string) {
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN
 }
 
-/** Contas em inteiros para não haver erros de vírgula flutuante. */
-export function aplicar(valor: number, coef: number, modo: Arredondamento = 'proximo') {
+/** Arredonda ao cêntimo mais próximo. Contas em inteiros para não haver erros de vírgula flutuante. */
+export function aplicar(valor: number, coef: number) {
   const produto = Math.round(valor * 100) * Math.round(coef * 10000)
-  return (modo === 'cima' ? Math.ceil(produto / 10000) : Math.floor((produto + 5000) / 10000)) / 100
+  return Math.floor((produto + 5000) / 10000) / 100
 }
 
 const UNID = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezasseis', 'dezassete', 'dezoito', 'dezanove']
@@ -151,7 +150,7 @@ function inicioPossivel(base: Renda, ano: number, dia: string) {
  * só um ano depois do início ou da última atualização, com 30 dias de antecedência.
  * `dia` é a data da carta.
  */
-export function aumentoDoAno(c: Contrato, ano: number, coefDe: (ano: number) => number | null, modo: Arredondamento, dia: string): Aumento {
+export function aumentoDoAno(c: Contrato, ano: number, coefDe: (ano: number) => number | null, dia: string): Aumento {
   const nao = (motivo: string): Aumento => ({ tipo: 'nao', motivo })
   const rendas = [...c.rendas].sort((a, b) => a.inicio.localeCompare(b.inicio))
   const i = rendas.findIndex(r => r.inicio.startsWith(`${ano}-`))
@@ -179,7 +178,7 @@ export function aumentoDoAno(c: Contrato, ano: number, coefDe: (ano: number) => 
   if (coef === null) return nao(`Falta o coeficiente de ${ano}`)
   // Coeficiente abaixo de 1 (como em 2021) não obriga a baixar a renda.
   if (coef <= 1) return nao('O coeficiente deste ano não permite aumento')
-  return { tipo: 'previsto', base, ...quando, coeficiente: coef, valor: aplicar(base.valor, coef, modo), limite: somarDias(quando.inicio, -ANTECEDENCIA) }
+  return { tipo: 'previsto', base, ...quando, coeficiente: coef, valor: aplicar(base.valor, coef), limite: somarDias(quando.inicio, -ANTECEDENCIA) }
 }
 
 export type Situacao = { cor: '' | 'verde' | 'amarelo' | 'vermelho'; texto: string }

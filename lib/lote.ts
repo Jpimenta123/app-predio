@@ -1,7 +1,7 @@
 import 'server-only'
 import { lerCoeficientes, lerDefinicoes, lerUnidades } from './bd'
 import { escreverCarta, faltaNaCarta } from './carta'
-import { aumentoDoAno, contratoAtivo, dataValida, hoje, type Arredondamento } from './rendas'
+import { aumentoDoAno, contratoAtivo, dataValida, hoje } from './rendas'
 
 export async function lerAumentos(ano: number, dataCarta = hoje()) {
   const [us, ks, d] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes()])
@@ -9,7 +9,7 @@ export async function lerAumentos(ano: number, dataCarta = hoje()) {
   const linhas = us.flatMap(u => {
     const c = contratoAtivo(u, hoje())
     if (!c) return []
-    return [{ u, c, a: aumentoDoAno(c, ano, y => ks.find(x => x.ano === y)?.valor ?? null, d.arredondamento as Arredondamento, dataCarta), falta: faltaNaCarta(u, c, k) }]
+    return [{ u, c, a: aumentoDoAno(c, ano, y => ks.find(x => x.ano === y)?.valor ?? null, dataCarta), falta: faltaNaCarta(u, c, k) }]
   })
   return { linhas, k, d }
 }

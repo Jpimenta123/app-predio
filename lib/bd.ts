@@ -110,7 +110,7 @@ export async function lerCoeficientes(): Promise<Coeficiente[]> {
   return r.map(c => ({ ...c, valor: Number(c.valor) })) as Coeficiente[]
 }
 
-export const DEFINICOES_VAZIAS: Definicoes = { senhorio: '', senhorio_morada: '', local: '', predio: '', arredondamento: 'proximo' }
+export const DEFINICOES_VAZIAS: Definicoes = { senhorio: '', senhorio_morada: '', local: '', predio: '' }
 
 export async function lerDefinicoes(): Promise<Definicoes> {
   const r = await q('select chave, valor from definicoes')

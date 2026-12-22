@@ -5,7 +5,7 @@ import {
 } from './rendas.ts'
 
 export type Definicoes = {
-  senhorio: string; senhorio_morada: string; local: string; predio: string; arredondamento: string
+  senhorio: string; senhorio_morada: string; local: string; predio: string
 }
 /** Um parágrafo é uma lista de troços; `n` é negrito. */
 export type Troco = { t: string; n?: boolean }

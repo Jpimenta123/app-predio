@@ -9,12 +9,8 @@ import { aplicar, aumentoDoAno, contratoAtivo, contratoFuturo, eurosExtenso, ler
 test('arredonda ao cêntimo', () => {
   assert.equal(aplicar(283.22, 1.0256), 290.47)
   assert.equal(aplicar(1200, 1.0256), 1230.72)
-  assert.equal(aplicar(1200, 1.0256, 'cima'), 1230.72)
   assert.equal(aplicar(111.7, 1.0256), 114.56)
-  assert.equal(aplicar(70.96, 1.0256, 'cima'), 72.78)
-  assert.equal(aplicar(72.47, 1.0256, 'cima'), 74.33)
   assert.equal(aplicar(329.86, 1.0256), 338.3)
-  assert.equal(aplicar(329.86, 1.0256, 'cima'), 338.31)
 })
 
 test('escreve por extenso', () => {
@@ -36,7 +32,7 @@ const contrato = (rendas: [string, number][], fim: string | null = null) =>
   ({ fim, rendas: rendas.map(([inicio, valor], id) => ({ id, inicio, valor, coeficiente: null, nota: '', data_carta: null, registo: '' })) }) as unknown as Contrato
 
 const coefs: Record<number, number> = { 2021: 0.9997, 2026: 1.0224, 2027: 1.0256, 2028: 1.03 }
-const aum = (c: Contrato, ano: number, dia = '2026-12-22', k = coefs) => aumentoDoAno(c, ano, a => k[a] ?? null, 'proximo', dia)
+const aum = (c: Contrato, ano: number, dia = '2026-12-22', k = coefs) => aumentoDoAno(c, ano, a => k[a] ?? null, dia)
 
 test('regras do aumento anual', () => {
   const c = contrato([['2026-07-01', 1200]])
@@ -93,7 +89,7 @@ test('cartas iguais às originais', { skip: !existsSync(originais) }, () => {
   const k = d.coeficientes.find((x: any) => x.ano === 2027)
   let n = 0
   for (const u of d.unidades) for (const c of u.contratos) {
-    const a = aumentoDoAno(c, 2027, () => k.valor, 'proximo', '2026-12-22')
+    const a = aumentoDoAno(c, 2027, () => k.valor, '2026-12-22')
     assert.ok(a.tipo === 'previsto')
     const corpo = escreverCarta(d.definicoes, u, c, a, k, '2026-12-22').corpo.map(p => p.map(x => x.t).join(''))
     // A carta da fração P foi escrita com outras palavras nos dois últimos parágrafos.
@@ -125,7 +121,7 @@ test('a renda nova só conta depois de o inquilino começar a pagar', () => {
 })
 
 test('cores dos prazos', () => {
-  const cor = (c: Contrato, dia: string) => situacao(aumentoDoAno(c, 2027, () => 1.0256, 'proximo', dia), dia).cor
+  const cor = (c: Contrato, dia: string) => situacao(aumentoDoAno(c, 2027, () => 1.0256, dia), dia).cor
   // Aumento a 1 de abril: a carta tem de chegar até 2 de março.
   const porEnviar = contrato([['2026-04-01', 100]])
   assert.equal(cor(porEnviar, '2027-01-15'), '')

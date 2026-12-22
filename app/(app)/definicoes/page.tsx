@@ -14,11 +14,6 @@ export default async function Definicoes() {
             <label>Localidade (antes da data)<input name="local" defaultValue={d.local} /></label>
             <label className="larga">Morada do senhorio<textarea name="senhorio_morada" rows={3} defaultValue={d.senhorio_morada} /></label>
             <label className="larga">Morada do prédio, como aparece na carta<input name="predio" defaultValue={d.predio} /></label>
-            <label className="larga">Arredondamento da nova renda
-              <select name="arredondamento" defaultValue={d.arredondamento}>
-                <option value="proximo">Ao cêntimo mais próximo (como no Excel)</option>
-                <option value="cima">Ao cêntimo acima (art. 25.º do NRAU)</option>
-              </select></label>
           </div>
         </Formulario>
       </div>

@@ -4,9 +4,8 @@ import { apagarRenda, cancelarEntrada, guardarFracao, guardarRenda, novaRenda, n
 import { CampoMes, ComecouAPagar } from '../../pagamento'
 import { Formulario } from '@/app/formulario'
 import { TextoEditavel } from '@/app/texto'
-import { lerDefinicoes } from '@/lib/bd'
 import { lerResumo } from '@/lib/resumo'
-import { aplicar, coefTexto, dataCurta, euros, hoje, mesAno, porConfirmar, type Arredondamento, type Contrato } from '@/lib/rendas'
+import { aplicar, coefTexto, dataCurta, euros, hoje, mesAno, porConfirmar, type Contrato } from '@/lib/rendas'
 
 function CamposInquilino({ c }: { c?: Contrato }) {
   return <>
@@ -17,14 +16,14 @@ function CamposInquilino({ c }: { c?: Contrato }) {
   </>
 }
 
-function Historico({ c, modo, uid }: { c: Contrato; modo: Arredondamento; uid: number }) {
+function Historico({ c, uid }: { c: Contrato; uid: number }) {
   const dia = hoje()
   return (
     <div className="rolar"><table>
       <thead><tr><th>Desde</th><th className="n">Renda</th><th className="n">Coeficiente</th><th>Carta</th><th>Notas</th><th /></tr></thead>
       <tbody>{c.rendas.map((r, i) => {
         const ant = c.rendas[i - 1]
-        const certo = ant && r.coeficiente ? aplicar(ant.valor, r.coeficiente, modo) : null
+        const certo = ant && r.coeficiente ? aplicar(ant.valor, r.coeficiente) : null
         const dif = certo === null ? 0 : Math.round((r.valor - certo) * 100)
         return (
           <tr key={r.id}>
@@ -49,13 +48,12 @@ function Dado({ nome, children, classe }: { nome: string; children: React.ReactN
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; renda?: string; guardado?: string }> }
 
 export default async function Fracao({ params, searchParams }: Props) {
-  const [{ id }, { editar, renda, guardado }, { linhas }, d] = await Promise.all([params, searchParams, lerResumo(), lerDefinicoes()])
+  const [{ id }, { editar, renda, guardado }, { linhas }] = await Promise.all([params, searchParams, lerResumo()])
   const linha = linhas.find(x => String(x.u.id) === id)
   if (!linha) notFound()
   const { u, atual, prox, futuro } = linha
   // ?editar=1 edita o inquilino atual; ?editar=c5 edita o contrato 5 (por exemplo, quem ainda vai entrar).
   const c = u.contratos.find(x => editar === `c${x.id}`) ?? linha.c
-  const modo = d.arredondamento as Arredondamento
   const antigos = u.contratos.filter(x => x !== c && x !== futuro)
   const listas = <>
     <datalist id="tratamentos"><option value="Ex.mo Senhor" /><option value="Ex.ma Senhora" /><option value="Ex.mos Senhores" /></datalist>
@@ -135,7 +133,7 @@ export default async function Fracao({ params, searchParams }: Props) {
           </dl>
         </div>
         <div className="cartao"><h2>Histórico de rendas</h2>
-          <Historico c={c} modo={modo} uid={u.id} />
+          <Historico c={c} uid={u.id} />
           <details style={{ marginTop: 16 }}><summary>Acrescentar renda à mão</summary>
             <Formulario key={c.rendas.length} acao={novaRenda} botao="Acrescentar">
               <input type="hidden" name="contrato_id" value={c.id} />
@@ -171,7 +169,7 @@ export default async function Fracao({ params, searchParams }: Props) {
 
       {antigos.map(a => (
         <div className="cartao" key={a.id}><h2>{a.inquilino} <span className="suave">({dataCurta(a.inicio)} a {dataCurta(a.fim)})</span></h2>
-          <Historico c={a} modo={modo} uid={u.id} /></div>
+          <Historico c={a} uid={u.id} /></div>
       ))}
     </>
   )
