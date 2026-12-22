@@ -126,3 +126,9 @@ summary { cursor: pointer; color: var(--azul); font-weight: 600 } details[open] 
   body { background: #fff } .topo, .so-ecra { display: none !important } main { padding: 0; max-width: none }
   .folha { border: 0; padding: 0; margin: 0; width: auto; min-height: 0; break-after: page } .folha:last-child { break-after: auto }
 }
+
+/* Botão que abre um pequeno formulário */
+.abre { display: inline-block; max-width: 100%; text-align: left } .abre > summary { display: inline-block; list-style: none; padding: 6px 13px; border-radius: 6px; font-size: 15px; background: var(--ok); color: #fff }
+.abre > summary::-webkit-details-marker { display: none } .abre > summary:hover { background: #0f4d2f } .abre[open] > summary { margin-bottom: 10px }
+.mes { display: flex; gap: 10px; margin-bottom: 10px } .mes label:first-child { min-width: 130px } .mes label { min-width: 90px }
+.ano { display: flex; align-items: center; gap: 10px } .ano select { width: auto; margin: 0; font-weight: 600 }

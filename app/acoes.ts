@@ -27,6 +27,14 @@ const id = (f: FormData, k = 'id') => {
   if (!Number.isInteger(n) || n <= 0) throw new Invalido('Pedido inválido.')
   return n
 }
+/** Lê os campos "mes" e "ano"; sem mês escolhido devolve null. */
+const mes = (f: FormData) => {
+  if (!txt(f, 'mes')) return null
+  const d = `${txt(f, 'ano')}-${txt(f, 'mes').padStart(2, '0')}-01`
+  if (!dataValida(d)) throw new Invalido('Mês inválido.')
+  if (d > hoje()) throw new Invalido('Esse mês ainda não chegou.')
+  return d
+}
 const valor = (f: FormData, k: string) => {
   const n = lerNumero(txt(f, k))
   if (!(n > 0) || n > 99999) throw new Invalido('O valor da renda não é válido.')
@@ -118,12 +126,22 @@ export async function novaRenda(_: Estado, f: FormData) {
 export async function guardarRenda(_: Estado, f: FormData): Promise<Estado> {
   const r = await fazer(async () => {
     const c = txt(f, 'coeficiente')
-    await q('update rendas set inicio=$2, valor=$3, coeficiente=$4, nota=$5, data_carta=$6, registo=$7 where id=$1',
-      [id(f), dataObrig(f, 'inicio', 'data de início'), valor(f, 'valor'), c ? coef(f, 'coeficiente') : null, txt(f, 'nota'), data(f, 'data_carta', 'data da carta'), txt(f, 'registo')])
+    await q('update rendas set inicio=$2, valor=$3, coeficiente=$4, nota=$5, data_carta=$6, registo=$7, pago_desde=$8 where id=$1',
+      [id(f), dataObrig(f, 'inicio', 'data de início'), valor(f, 'valor'), c ? coef(f, 'coeficiente') : null, txt(f, 'nota'), data(f, 'data_carta', 'data da carta'), txt(f, 'registo'), mes(f)])
     return 'ok'
   })
   if (r?.ok) redirect(`/fracao/${Number(f.get('unidade_id'))}?guardado=1`)
   return r
+}
+export async function comecouAPagar(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const m = mes(f)
+    if (!m) throw new Invalido('Escolhe o mês.')
+    const [r] = await q('select data_carta::text from rendas where id=$1', [id(f)])
+    if (r?.data_carta && m.slice(0, 7) < r.data_carta.slice(0, 7)) throw new Invalido('Esse mês é anterior à carta.')
+    await q('update rendas set pago_desde=$2 where id=$1', [id(f), m])
+    return 'Registado.'
+  })
 }
 /** Só para quem ainda não entrou; os outros contratos ficam sempre no histórico. */
 export async function cancelarEntrada(_: Estado, f: FormData) {

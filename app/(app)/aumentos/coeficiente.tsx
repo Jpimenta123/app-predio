@@ -2,10 +2,11 @@
 import { useRef, useState, useTransition } from 'react'
 import { guardarCoeficiente, procurar } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
+import { Ano } from './ano'
 import type { Achado } from '@/lib/coeficiente'
 import { coefTexto, type Coeficiente as K } from '@/lib/rendas'
 
-export function Coeficiente({ ano, k }: { ano: number; k?: K }) {
+export function Coeficiente({ ano, atual, k }: { ano: number; atual: number; k?: K }) {
   const caixa = useRef<HTMLDivElement>(null)
   const [achados, setAchados] = useState<Achado[] | null>(null)
   const [erro, setErro] = useState(false)
@@ -27,6 +28,7 @@ export function Coeficiente({ ano, k }: { ano: number; k?: K }) {
 
   return (
     <div ref={caixa}>
+      <div style={{ marginBottom: 14 }}><Ano ano={ano} atual={atual} rotulo="Ano do coeficiente" /></div>
       <p><button className="sec" onClick={pesquisar} disabled={aProcurar}>{aProcurar ? 'A procurar…' : `Procurar o coeficiente de ${ano} na net`}</button></p>
       {erro && <div className="caixa er">A pesquisa falhou. Tenta outra vez ou escreve os valores à mão.</div>}
       {achados && (achados.length ? (

@@ -23,6 +23,7 @@ const ESQUEMA = [
     dr_numero text not null default '', data_dr date)`,
   `create table if not exists definicoes (chave text primary key, valor text not null)`,
   `create table if not exists tentativas (ip text not null, quando timestamptz not null default now())`,
+  `alter table rendas add column if not exists pago_desde date`,
   // Correção de um nome que vinha incompleto do Excel.
   `update unidades set nome = 'Garagem 6' where nome = 'Garagem' and codigo = '5275F'`,
 ]
@@ -82,7 +83,7 @@ export async function lerUnidades(): Promise<Unidade[]> {
     q('select * from unidades order by ordem, id'),
     q(`select id, unidade_id, inquilino, tratamento, saudacao, morada, notas, inicio::text, renegociacao::text, fim::text
        from contratos order by coalesce(fim, '9999-12-31') desc, id desc`),
-    q(`select id, contrato_id, inicio::text, valor::text, coeficiente::text, nota, data_carta::text, registo from rendas order by inicio`),
+    q(`select id, contrato_id, inicio::text, valor::text, coeficiente::text, nota, data_carta::text, registo, pago_desde::text from rendas order by inicio`),
   ])
   return us.map(u => ({
     ...u,
@@ -129,8 +130,8 @@ export async function importar(d: any) {
            values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
           [uid, c.inquilino, c.tratamento, c.saudacao, c.morada, c.inicio ?? null, c.renegociacao ?? null, c.fim ?? null, c.notas ?? ''])
         for (const r of c.rendas) {
-          await q('insert into rendas (contrato_id, inicio, valor, coeficiente, nota, data_carta, registo) values ($1,$2,$3,$4,$5,$6,$7)',
-            [cid, r.inicio, r.valor, r.coeficiente ?? null, r.nota ?? '', r.data_carta ?? null, r.registo ?? ''])
+          await q('insert into rendas (contrato_id, inicio, valor, coeficiente, nota, data_carta, registo, pago_desde) values ($1,$2,$3,$4,$5,$6,$7,$8)',
+            [cid, r.inicio, r.valor, r.coeficiente ?? null, r.nota ?? '', r.data_carta ?? null, r.registo ?? '', r.pago_desde ?? null])
         }
       }
     }

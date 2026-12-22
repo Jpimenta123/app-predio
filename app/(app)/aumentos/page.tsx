@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { apagarRenda, marcarEnviada } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { lerAumentos } from '@/lib/lote'
-import { coefTexto, dataCurta, euros, hoje, percentagem, somarDias } from '@/lib/rendas'
+import { coefTexto, dataCurta, euros, hoje, mesAno, percentagem, somarDias } from '@/lib/rendas'
+import { ComecouAPagar } from '../pagamento'
+import { Ano } from './ano'
 import { Coeficiente } from './coeficiente'
 
 export default async function Aumentos({ searchParams }: { searchParams: Promise<{ ano?: string }> }) {
@@ -16,13 +18,13 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
   return (
     <>
       <div className="cab"><h1>Aumentos de {ano}</h1>
-        <span><Link href={`/aumentos?ano=${ano - 1}`}>← {ano - 1}</Link> · <Link href={`/aumentos?ano=${ano + 1}`}>{ano + 1} →</Link></span></div>
+        <Ano ano={ano} atual={atual} rotulo="Mudar de ano" /></div>
 
-      <div className="cartao"><h2>1. Coeficiente {k && <span className="et ok">{coefTexto(k.valor)} ({percentagem(k.valor)})</span>}</h2>
+      <div className="cartao"><h2>1. Coeficiente de {ano} {k && <span className="et ok">{coefTexto(k.valor)} ({percentagem(k.valor)})</span>}</h2>
         {k?.aviso && k.dr_numero ? <>
           <p className="suave">Aviso n.º {k.aviso}, Diário da República n.º {k.dr_numero} de {dataCurta(k.data_dr)}</p>
-          <details><summary>Alterar ou procurar outra vez</summary><Coeficiente key={ano} ano={ano} k={k} /></details>
-        </> : <Coeficiente key={ano} ano={ano} k={k} />}</div>
+          <details><summary>Alterar ou procurar outra vez</summary><Coeficiente key={ano} ano={ano} atual={atual} k={k} /></details>
+        </> : <Coeficiente key={ano} ano={ano} atual={atual} k={k} />}</div>
 
       {/* Fora da tabela porque cada linha já tem o seu formulário. */}
       <form id="cartas" action="/cartas" method="get"><input type="hidden" name="ano" value={ano} /></form>
@@ -47,6 +49,8 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
                 <td className="bloco">{a.tipo === 'enviado' ? <>
                     <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
                     {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}
+                    {a.renda!.pago_desde && <div className="peq">Paga a nova renda desde {mesAno(a.renda!.pago_desde)}</div>}
+                    {a.renda!.data_carta && !a.renda!.pago_desde && <div style={{ marginTop: 8 }}><ComecouAPagar r={a.renda!} /></div>}
                     {a.renda!.data_carta && <div className="acoes" style={{ marginTop: 6 }}>
                       {!falta.length && <Link className="peq" href={`/cartas?ano=${ano}&c=${c.id}`}>Ver carta</Link>}
                       <Formulario acao={apagarRenda} botao="Anular envio" classe="mau" mini confirmar={`Anular o registo de envio de ${u.nome}? A nova renda deixa de entrar em vigor.`}><input type="hidden" name="id" value={a.renda!.id} /></Formulario></div>}

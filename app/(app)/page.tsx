@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ComecouAPagar } from './pagamento'
 import { lugar } from '@/lib/planta'
 import { dataCurta, euros } from '@/lib/rendas'
 import { lerResumo, type Linha } from '@/lib/resumo'
@@ -14,6 +15,7 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
         <span className="quem">{l.c ? l.c.inquilino : 'Vaga'}</span>
         {l.c?.fim && <span className="et av">Sai a {dataCurta(l.c.fim)}</span>}
         {l.futuro && <span className="et">Entra {l.futuro.inquilino} a {dataCurta(l.futuro.inicio)}</span>}
+        {l.confirmar && <span className="et av">Confirmar nova renda</span>}
         {l.urgente && <span className="et av">Enviar carta</span>}
       </span>
     </Link>
@@ -31,7 +33,7 @@ export default async function Predio() {
   for (const { l, onde } of com) if (onde.zona === 'andar') andares.set(onde.andar, [...(andares.get(onde.andar) ?? []), { l, lado: onde.lado }])
   const rc = com.filter(x => x.onde.zona === 'rc')
   const garagens = com.filter(x => x.onde.zona === 'garagem').sort((a, b) => a.l.u.nome.localeCompare(b.l.u.nome, 'pt', { numeric: true }))
-  const urgentes = linhas.filter(l => l.urgente)
+  const urgentes = linhas.filter(l => l.urgente), confirmar = linhas.filter(l => l.confirmar)
 
   return (
     <>
@@ -42,12 +44,15 @@ export default async function Predio() {
             {futuro > total && <span>€ {euros(futuro)} depois dos próximos aumentos</span>}
             <span>{vagas === 0 ? 'Sem frações vagas' : vagas === 1 ? '1 fração vaga' : `${vagas} frações vagas`}</span></div>
           <div className="tratar"><h2>A tratar</h2>
+            {confirmar.length > 0 && <ul>{confirmar.map(l => (
+              <li key={l.u.id}><b>{l.u.nome}</b><span>Já paga a nova renda de € {euros(l.prox!.valor)}?</span><ComecouAPagar r={l.prox!.renda!} /></li>
+            ))}</ul>}
             {urgentes.length ? <>
               <ul>{urgentes.map(l => (
                 <li key={l.u.id}><b>{l.u.nome}</b><span>Carta tem de chegar até {dataCurta(l.prox!.limite)}</span></li>
               ))}</ul>
               <Link className="botao" href={`/aumentos?ano=${urgentes[0].prox!.inicio.slice(0, 4)}`}>Tratar das cartas</Link>
-            </> : <p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p>}
+            </> : confirmar.length === 0 && <p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p>}
           </div>
         </aside>
         <div className="predio">

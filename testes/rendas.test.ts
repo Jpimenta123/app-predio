@@ -4,7 +4,7 @@ import test from 'node:test'
 import { escreverCarta } from '../lib/carta.ts'
 import { lugar } from '../lib/planta.ts'
 import { extrair } from '../lib/coeficiente.ts'
-import { aplicar, aumentoDoAno, contratoAtivo, contratoFuturo, eurosExtenso, lerNumero, type Contrato, type Unidade } from '../lib/rendas.ts'
+import { aplicar, aumentoDoAno, contratoAtivo, contratoFuturo, eurosExtenso, lerNumero, rendaEm, type Contrato, type Unidade } from '../lib/rendas.ts'
 
 test('arredonda ao cêntimo', () => {
   assert.equal(aplicar(283.22, 1.0256), 290.47)
@@ -111,4 +111,15 @@ test('põe cada fração no sítio certo do desenho', () => {
   assert.equal(lugar('Garagem 5').zona, 'garagem')
   assert.equal(lugar('Loja / Papelaria').zona, 'rc')
   assert.equal(lugar('Sapataria').zona, 'rc')
+})
+
+test('a renda nova só conta depois de o inquilino começar a pagar', () => {
+  const c = contrato([['2026-02-01', 100], ['2027-02-01', 102.56]])
+  const nova = c.rendas[1]
+  assert.equal(rendaEm(c, '2027-02-10')?.valor, 102.56) // posta à mão, sem carta
+  nova.data_carta = '2026-12-03'
+  assert.equal(rendaEm(c, '2027-02-10')?.valor, 100)
+  nova.pago_desde = '2027-01-01' // paga em janeiro a renda de fevereiro
+  assert.equal(rendaEm(c, '2027-01-10')?.valor, 102.56)
+  assert.equal(rendaEm(c, '2026-12-31')?.valor, 100)
 })

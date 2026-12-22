@@ -16,7 +16,7 @@ export default async function Rendas() {
       </div>
       <div className="cartao rolar"><table>
         <thead><tr><th>Fração</th><th>Inquilino</th><th>Início do contrato</th><th>Renegociação</th><th className="n">Renda atual</th><th>Próximo aumento</th><th className="n">Nova renda</th></tr></thead>
-        <tbody>{linhas.map(({ u, c, futuro: entra, atual, prox }) => (
+        <tbody>{linhas.map(({ u, c, futuro: entra, atual, prox, confirmar }) => (
           <tr key={u.id}>
             <td className="titulo"><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{u.codigo}</div></td>
             <td className="bloco">{c ? c.inquilino : <span className="et av">Vaga</span>}
@@ -24,7 +24,7 @@ export default async function Rendas() {
             <td data-t="Início do contrato">{c ? dataCurta(c.inicio) : '—'}</td>
             <td data-t="Renegociação">{c?.renegociacao ? dataCurta(c.renegociacao) : '—'}</td>
             <td className="n" data-t="Renda atual">{atual ? euros(atual.valor) : '—'}</td>
-            <td data-t="Próximo aumento">{!prox ? '—' : <span>{dataCurta(prox.inicio)} <span className={`et ${prox.tipo === 'enviado' ? 'ok' : ''}`}>{prox.tipo === 'enviado' ? 'Carta enviada' : 'Por enviar'}</span></span>}</td>
+            <td data-t="Próximo aumento">{!prox ? '—' : <span>{dataCurta(prox.inicio)} <span className={`et ${prox.tipo === 'enviado' ? 'ok' : ''}`}>{confirmar ? 'Por confirmar' : prox.tipo === 'enviado' ? 'Carta enviada' : 'Por enviar'}</span></span>}</td>
             <td className="n" data-t="Nova renda">{prox ? euros(prox.valor) : '—'}</td>
           </tr>))}</tbody>
         <tfoot><tr><td colSpan={4}>Total mensal</td><td className="n" data-t="Atual">{euros(total)}</td><td /><td className="n" data-t="Depois dos aumentos">{euros(futuro)}</td></tr></tfoot>

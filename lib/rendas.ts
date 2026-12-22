@@ -3,6 +3,8 @@
 export type Renda = {
   id: number; inicio: string; valor: number; coeficiente: number | null; nota: string
   data_carta: string | null; registo: string
+  /** Primeiro dia do mês em que o inquilino começou a pagar este valor. */
+  pago_desde: string | null
 }
 export type Contrato = {
   id: number; unidade_id: number; inquilino: string; tratamento: string; saudacao: string; morada: string
@@ -26,7 +28,7 @@ export type Aumento =
       limite: string; renda?: Renda
     }
 
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
 export const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date())
 
@@ -118,8 +120,12 @@ export function contratoFuturo(u: Unidade, data: string) {
   return u.contratos.filter(c => c.inicio && c.inicio > data).sort((a, b) => a.inicio!.localeCompare(b.inicio!))[0]
 }
 
+/** Um aumento comunicado por carta só conta depois de confirmado que o inquilino já o paga. */
+export const porConfirmar = (r: Renda) => !!r.data_carta && !r.pago_desde
+
+/** Renda que o inquilino paga na data. */
 export function rendaEm(c: Contrato, data: string): Renda | undefined {
-  return c.rendas.filter(r => r.inicio <= data).sort((a, b) => b.inicio.localeCompare(a.inicio))[0]
+  return c.rendas.filter(r => !porConfirmar(r) && (r.pago_desde ?? r.inicio) <= data).sort((a, b) => b.inicio.localeCompare(a.inicio))[0]
 }
 
 const ANTECEDENCIA = 30

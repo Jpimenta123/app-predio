@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { apagarRenda, cancelarEntrada, guardarFracao, guardarRenda, novaRenda, novoContrato } from '@/app/acoes'
+import { CampoMes, ComecouAPagar } from '../../pagamento'
 import { Formulario } from '@/app/formulario'
 import { lerDefinicoes } from '@/lib/bd'
 import { lerResumo } from '@/lib/resumo'
-import { aplicar, coefTexto, dataCurta, euros, hoje, type Arredondamento, type Contrato } from '@/lib/rendas'
+import { aplicar, coefTexto, dataCurta, euros, hoje, mesAno, porConfirmar, type Arredondamento, type Contrato } from '@/lib/rendas'
 
 function CamposInquilino({ c }: { c?: Contrato }) {
   return <>
@@ -26,7 +27,9 @@ function Historico({ c, modo, uid }: { c: Contrato; modo: Arredondamento; uid: n
         const dif = certo === null ? 0 : Math.round((r.valor - certo) * 100)
         return (
           <tr key={r.id}>
-            <td className="titulo">{dataCurta(r.inicio)} {r.inicio > dia && <span className="et">Futura</span>}</td>
+            <td className="titulo">{dataCurta(r.inicio)} {r.inicio > dia && <span className="et">Futura</span>}
+              {r.pago_desde && <div className="suave peq">A pagar desde {mesAno(r.pago_desde)}</div>}
+              {porConfirmar(r) && <div><span className="et av">Por confirmar</span></div>}</td>
             <td className="n" data-t="Renda"><div>{euros(r.valor)}{Math.abs(dif) > 1 && <div><span className="et av">Pela conta: {euros(certo!)}</span></div>}</div></td>
             <td className="n" data-t="Coeficiente">{r.coeficiente ? coefTexto(r.coeficiente) : '—'}</td>
             <td className="bloco">{r.data_carta && <>{dataCurta(r.data_carta)}<div className="suave peq">{r.registo}</div></>}</td>
@@ -71,6 +74,7 @@ export default async function Fracao({ params, searchParams }: Props) {
           <label>Coeficiente (opcional)<input name="coeficiente" inputMode="decimal" defaultValue={r.coeficiente ? coefTexto(r.coeficiente) : ''} /></label>
           <label>Data da carta (opcional)<input type="date" name="data_carta" defaultValue={r.data_carta ?? ''} /></label>
           <label>Registo dos CTT (opcional)<input name="registo" defaultValue={r.registo} /></label>
+          <div><b className="peq suave">Começou a pagar em</b><CampoMes valor={r.pago_desde ?? ''} vazio /></div>
           <label className="larga">Nota<textarea name="nota" rows={2} defaultValue={r.nota} /></label>
         </div>
         <p className="suave peq">O próximo aumento conta um ano a partir de &quot;Em vigor desde&quot;.</p>
@@ -125,6 +129,7 @@ export default async function Fracao({ params, searchParams }: Props) {
             <Dado nome="Renegociação">{c.renegociacao && dataCurta(c.renegociacao)}</Dado>
             {c.fim && <Dado nome="Fim do contrato">{dataCurta(c.fim)}</Dado>}
             <Dado nome="Morada para a carta"><span className="notas">{c.morada}</span></Dado>
+            {prox?.renda && porConfirmar(prox.renda) && <div className="larga"><dt>Quando o inquilino pagar a nova renda, regista aqui o mês</dt><dd style={{ marginTop: 6 }}><ComecouAPagar r={prox.renda} /></dd></div>}
             {c.notas && <div className="larga"><dt>Observações</dt><dd className="notas">{c.notas}</dd></div>}
           </dl>
         </div>
