@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { apagarRenda, cancelarEntrada, guardarFracao, guardarRenda, novaRenda, novoContrato } from '@/app/acoes'
-import { CampoMes, ComecouAPagar } from '../../pagamento'
+import { CampoMes } from '../../pagamento'
 import { Formulario } from '@/app/formulario'
 import { TextoEditavel } from '@/app/texto'
 import { lerResumo } from '@/lib/resumo'
@@ -123,12 +123,11 @@ export default async function Fracao({ params, searchParams }: Props) {
           <dl className="dados">
             <Dado nome="Renda atual" classe="renda">{atual && <b>€ {euros(atual.valor)}</b>}</Dado>
             <Dado nome="Próximo aumento">{prox && <>€ {euros(prox.valor)} em {dataCurta(prox.inicio)}{' '}
-              <Link className="peq" href={`/aumentos?ano=${prox.inicio.slice(0, 4)}`}>{prox.renda ? (prox.renda.data_carta ? 'Carta enviada' : 'Renda registada') : 'Tratar da carta'}</Link></>}</Dado>
+              <Link className="peq" href={`/aumentos?ano=${prox.inicio.slice(0, 4)}&f=${u.id}#f${u.id}`}>{linha.confirmar ? 'Confirmar pagamento' : prox.renda ? (prox.renda.data_carta ? 'Carta enviada' : 'Renda registada') : 'Tratar da carta'}</Link></>}</Dado>
             <Dado nome="Início do contrato">{c.inicio && dataCurta(c.inicio)}</Dado>
             <Dado nome="Renegociação">{c.renegociacao && dataCurta(c.renegociacao)}</Dado>
             {c.fim && <Dado nome="Fim do contrato">{dataCurta(c.fim)}</Dado>}
             <Dado nome="Morada para a carta"><TextoEditavel campo="morada" id={c.id} valor={c.morada} nome="Morada para a carta" vazio="Acrescentar morada" /></Dado>
-            {prox?.renda && porConfirmar(prox.renda) && <div className="larga"><dt>Quando o inquilino pagar a nova renda, regista aqui o mês</dt><dd className="cima-2"><ComecouAPagar r={prox.renda} /></dd></div>}
             <div className="larga"><dt>Observações</dt><dd><TextoEditavel campo="observacoes" id={c.id} valor={c.notas} nome="Observações" vazio="Acrescentar observações" /></dd></div>
           </dl>
         </div>

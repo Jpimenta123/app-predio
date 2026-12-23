@@ -28,13 +28,15 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ## Páginas
 
-- **Prédio** (`/`): desenho do prédio, total das rendas, "Contas por ano" (rendas menos despesas e impostos pagos, só a partir de 2026) e lista "A tratar".
+- **Prédio** (`/`): "A tratar" (cada aviso abre a linha onde se resolve), totais e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
 - **Fração** (`/fracao/[id]`): dados, histórico, novo inquilino. Morada e notas editam-se no próprio sítio.
-- **Rendas** (`/rendas`): tabela geral.
-- **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio e "Começou a pagar".
+- **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio, "Começou a pagar" e anular envios. É o único sítio destas ações.
+- **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
 - **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos.
-- **Definições** (`/definicoes`): dados do senhorio e cópia de segurança.
+- **Definições** (`/definicoes`): dados do senhorio e cópia de segurança. O link está ao lado de "Sair".
+
+Cada informação e cada ação tem um só sítio: não repetir totais nem formulários noutras páginas.
 
 ## Ficheiros principais
 
@@ -70,7 +72,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 | Vermelho | Já não chega a tempo | A partir do dia 9 |
 | Verde | – | Pagamento confirmado |
 
-No Prédio e nas Rendas, uma fração ocupada, sem avisos e sem saída marcada leva moldura verde e "Tudo em ordem" (`emOrdem` em `lib/resumo.ts`). Não quer dizer que a renda do mês foi paga, porque o site não regista pagamentos mensais.
+No Prédio (desenho e lista), uma fração ocupada, sem avisos e sem saída marcada leva moldura verde e "Tudo em ordem" (`emOrdem` em `lib/resumo.ts`). Não quer dizer que a renda do mês foi paga, porque o site não regista pagamentos mensais.
 
 **Estilo** (`app/globals.css`)
 - Minimalismo funcional: azul é "podes clicar"; verde, amarelo e vermelho são só para estados; o resto é neutro.

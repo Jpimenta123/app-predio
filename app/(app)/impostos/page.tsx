@@ -1,28 +1,27 @@
 import Link from 'next/link'
 import { apagarImposto, editarImposto, pagarImposto } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
-import { lerImpostos } from '@/lib/bd'
+import { lerDespesas, lerImpostos } from '@/lib/bd'
 import { MAX_ANEXO } from '@/lib/despesas'
 import { situacaoImposto, TIPOS_IMPOSTO } from '@/lib/impostos'
 import { dataCurta, euros, hoje } from '@/lib/rendas'
+import { anosDasContas, CabecalhoContas } from '../contas/cabecalho'
 import { NovoImposto } from './novo'
 
 const soma = (v: number[]) => v.reduce((s, x) => s + Math.round(x * 100), 0) / 100
 
-export default async function Impostos({ searchParams }: { searchParams: Promise<{ ano?: string; editar?: string }> }) {
-  const [{ ano: pedido, editar }, todos] = await Promise.all([searchParams, lerImpostos()])
+export default async function Impostos({ searchParams }: { searchParams: Promise<{ ano?: string; editar?: string; i?: string }> }) {
+  const [{ ano: pedido, editar, i: aberto }, todos, despesas] = await Promise.all([searchParams, lerImpostos(), lerDespesas()])
   const dia = hoje(), atual = Number(dia.slice(0, 4))
-  const ano = /^20\d{2}$/.test(pedido ?? '') ? Number(pedido) : atual
+  const { ano, anos } = anosDasContas(pedido, atual, despesas, todos)
   const doAno = (a: number) => todos.filter(i => i.prazo.startsWith(`${a}-`))
-  const anos = [...new Set([atual + 1, atual, ano, ...todos.map(i => Number(i.prazo.slice(0, 4)))])].sort((a, b) => b - a)
   const linhas = doAno(ano)
   const falta = soma(linhas.filter(i => !i.pago_em && i.valor > 0).map(i => i.valor))
 
   return (
     <>
-      <div className="cab"><h1>Impostos a pagar em {ano}</h1>{linhas.length > 0 && <span className="suave">{falta > 0 ? `Falta pagar € ${euros(falta)}` : 'Tudo pago'}</span>}</div>
-      <nav className="anos" aria-label="Anos">{anos.map(a => (
-        <Link key={a} href={`/impostos?ano=${a}`} aria-current={a === ano ? 'page' : undefined}><b>{a}</b><span>€ {euros(soma(doAno(a).map(i => i.valor)))}</span></Link>))}</nav>
+      <CabecalhoContas seccao="/impostos" ano={ano} anos={anos} valor={a => `€ ${euros(soma(doAno(a).map(i => i.valor)))}`}
+        nota={`Impostos a pagar em ${ano}${linhas.length ? (falta > 0 ? `: falta pagar € ${euros(falta)}` : ': tudo pago') : ''}`} />
 
       <NovoImposto key={ano} ano={ano} />
 
@@ -47,7 +46,7 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
               <p className="cima-3"><Link href={voltar}>Cancelar</Link></p>
             </td></tr>
           ) : (
-            <tr key={i.id} className={sit.cor}>
+            <tr key={i.id} id={`i${i.id}`} className={`${sit.cor} ${String(i.id) === aberto ? 'aberta' : ''}`}>
               <td className="titulo"><b>{i.tipo}</b>{i.descricao && <div className="suave peq">{i.descricao}</div>}</td>
               <td data-t="Relativo a">{i.ano}</td>
               <td data-t="Pagar até">{dataCurta(i.prazo)}</td>

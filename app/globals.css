@@ -45,6 +45,7 @@ p { margin: 0 0 var(--e3); max-width: 70ch }
 .topo nav { display: flex; gap: var(--e1); flex: 1 }
 .topo nav a { padding: var(--e4) var(--e3) 13px; border-bottom: 3px solid transparent; color: var(--suave); white-space: nowrap }
 .topo nav a:hover { color: var(--acao) } .topo nav a[aria-current] { color: var(--tinta); font-weight: 600; border-color: var(--acao) }
+.topo .definicoes { color: var(--acao); padding: var(--e2) 0 } .topo .definicoes:hover { text-decoration: underline } .topo .definicoes[aria-current] { color: var(--tinta); font-weight: 600 }
 .topo button { background: none; border-color: transparent; color: var(--acao) } .topo button:hover { background: var(--linha) }
 main { max-width: 1220px; margin: auto; padding: var(--e6) var(--e5) var(--e8) }
 .cab { display: flex; justify-content: space-between; align-items: end; gap: var(--e4); flex-wrap: wrap; margin-bottom: var(--e6) }
@@ -68,6 +69,8 @@ main { max-width: 1220px; margin: auto; padding: var(--e6) var(--e5) var(--e8) }
 table { width: 100%; border-collapse: collapse } th, td { padding: var(--e3) var(--e4); text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top }
 th { font: 400 var(--t-nota) var(--familia); color: var(--suave); white-space: nowrap; border-bottom-color: var(--contorno) }
 tbody tr:last-child td { border-bottom: 0 } tbody tr:hover { background: var(--cal) }
+/* A linha que se abriu a partir de um aviso. */
+tbody tr.aberta { background: var(--aviso-f) } tr[id] { scroll-margin-top: var(--e6) }
 tbody tr.verde { box-shadow: inset 0 0 0 2px var(--cor) }
 tfoot td { font-weight: 700; border-top: 1px solid var(--tinta); border-bottom: 0 }
 th.n, td.n { text-align: right; white-space: nowrap }
@@ -99,27 +102,27 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 /* Texto que se edita no próprio sítio */
 .texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 var(--e2) } td.nota { min-width: 200px }
 
-/* Página inicial */
-.inicio { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: var(--e7); align-items: start }
-.inicio aside { grid-column: 2; grid-row: 1; position: sticky; top: var(--e5) }
-.total { display: flex; flex-direction: column; color: var(--suave); padding-bottom: var(--e5); border-bottom: 1px solid var(--linha); margin-bottom: var(--e5) }
-.total strong { font: 700 var(--t-valor) var(--familia); letter-spacing: -.02em; color: var(--tinta) }
-.tratar h2 { margin-bottom: var(--e2) } .tratar ul { list-style: none; padding: 0; margin: 0 0 var(--e4) }
-.tratar li { padding: var(--e3) 0; border-bottom: 1px solid var(--linha) } .tratar li span { display: block; font: 400 var(--t-nota) var(--familia); color: var(--suave) }
-.tratar li > b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--contorno)); margin-right: var(--e2) }
-.tratar li .abre { margin-top: var(--e2) } .tratar > .et { margin-bottom: var(--e2) }
+/* Linha com os totais ou uma nota, e os botões para trocar de vista */
+.barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--e4) var(--e6); margin-bottom: var(--e5) } .barra .totais { margin: 0 }
+.barra > .troca + .suave { align-self: center }
+.troca { display: flex; border: 1px solid var(--acao); border-radius: var(--canto); overflow: hidden }
+.troca a { display: flex; align-items: center; min-height: var(--alvo); padding: var(--e2) var(--e4); font-weight: 600; text-decoration: none } .troca a + a { border-left: 1px solid var(--acao) }
+.troca a:hover { background: var(--cal) } .troca a[aria-current] { background: var(--acao); color: #fff } .troca a:focus-visible { outline-offset: -5px } .troca a[aria-current]:focus-visible { outline-color: #fff }
 
-/* Contas por ano */
-.contas { padding-bottom: var(--e5); border-bottom: 1px solid var(--linha); margin-bottom: var(--e5) } .contas h2 { margin-bottom: var(--e2) }
-.contas details { border-bottom: 1px solid var(--linha) } .contas summary { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; list-style: none; color: var(--tinta) } .contas summary::-webkit-details-marker { display: none }
-.contas summary b::before { content: "▸"; display: inline-block; width: 16px; color: var(--acao); transition: transform .15s } .contas [open] > summary b::before { transform: rotate(90deg) translateX(1px) }
-.contas details[open] > summary { margin: 0 } .contas summary:hover { color: var(--acao) } .contas details[open] > summary span { visibility: hidden }
-.contas dl { margin: 0 0 var(--e3); padding-left: var(--e4) } .contas dl div { display: flex; justify-content: space-between; gap: var(--e3); padding: 2px 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
-.contas .saldo { border-top: 1px solid var(--tinta); margin-top: var(--e1); padding-top: var(--e2) } .contas .saldo dt, .contas .saldo dd { font: 600 var(--t-destaque) var(--familia); color: var(--tinta) } .contas .neg { color: var(--erro) }
-.contas p { margin: 0 0 var(--e3); font: 400 var(--t-nota) var(--familia); color: var(--suave) } .contas > p { margin: var(--e3) 0 0 } .contas details p { padding-left: var(--e4) }
+/* A tratar */
+.tratar { margin-bottom: var(--e6) } .tratar h2 { margin-bottom: var(--e2) }
+.tratar ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 0 var(--e5) }
+.tratar li { border-bottom: 1px solid var(--linha) } .tratar li a { display: block; height: 100%; padding: var(--e3) 0; text-decoration: none } .tratar li a:hover { background: var(--cal) }
+.tratar li span { display: block; font: 400 var(--t-nota) var(--familia); color: var(--suave) }
+.tratar li b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--contorno)); margin-right: var(--e2) }
+
+/* Resumo das contas */
+.contas { max-width: 480px } .contas dl { margin: 0 0 var(--e4) } .contas dl div { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
+.contas .saldo { border-top: 1px solid var(--tinta) } .contas .saldo dt, .contas .saldo dd { font: 700 var(--t-seccao) var(--familia); color: var(--tinta) } .contas .saldo .neg { color: var(--erro) }
+.contas p { font: 400 var(--t-nota) var(--familia); color: var(--suave) }
 
 /* Desenho do prédio */
-.predio { grid-column: 1; grid-row: 1; min-width: 0; border-bottom: 10px solid var(--predio-chao) }
+.predio { max-width: 960px; margin: auto; border-bottom: 10px solid var(--predio-chao) }
 .telhado { height: 44px; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse 9px 11px at 50% 0, var(--predio-telha-clara) 0 85%, var(--predio-telha-escura) 90% 100%, transparent 101%) 0 0 / 18px 11px, var(--predio-telha-escura) }
 .piso { position: relative; display: flex; gap: 16px; margin: 0 14px; padding: 16px 16px 16px 62px; background: var(--azulejo) 0 0 / 20px 20px var(--predio-parede); border-bottom: 7px solid #fff; box-shadow: inset 0 -1px #b7c6da, inset 1px 0 #c3d1e4, inset -1px 0 #c3d1e4 }
 .piso .num { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); min-width: 34px; padding: 3px 5px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 700; color: #fff; background: var(--acao); border-radius: var(--canto) }
@@ -171,9 +174,6 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .cima-0 { margin: 0 } .cima-1 { margin: var(--e1) 0 0 } .cima-2 { margin: var(--e2) 0 0 } .cima-3 { margin: var(--e3) 0 0 } .cima-4 { margin: var(--e4) 0 0 }
 .baixo-2 { margin-bottom: var(--e2) } .baixo-4 { margin-bottom: var(--e4) }
 
-@media (max-width: 1000px) {
-  .inicio { grid-template-columns: minmax(0, 1fr); gap: var(--e6) } .inicio aside, .predio { grid-column: 1; grid-row: auto } .inicio aside { position: static }
-}
 @media (max-width: 820px) {
   .topo > div { flex-wrap: wrap; gap: 0 var(--e4); padding: var(--e2) var(--e4) 0; justify-content: space-between }
   .topo nav { order: 3; flex: 0 0 calc(100% + 32px); margin: var(--e1) -16px 0; padding: 0 var(--e1); overflow-x: auto; scrollbar-width: none } .topo nav a:focus-visible { outline-offset: -3px }
