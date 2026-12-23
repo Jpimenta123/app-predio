@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { DEFINICOES_VAZIAS, importar, lerCoeficientes, lerUnidades, q, tx, type Consulta } from '@/lib/bd'
 import { procurarCoeficiente } from '@/lib/coeficiente'
 import { lerValor, MAX_ANEXO, tipoReal } from '@/lib/despesas'
+import { TIPOS_OCORRENCIA } from '@/lib/historico'
 import { TIPOS_IMPOSTO } from '@/lib/impostos'
 import { exigirSessao } from '@/lib/entrada'
 import { aumentoDoAno, contratoAtivo, dataValida, hoje, lerNumero } from '@/lib/rendas'
@@ -97,6 +98,7 @@ export async function guardarFracao(_: Estado, f: FormData): Promise<Estado> {
     }
     await tx(async q => {
       await q('update despesas set onde=$2 where onde=(select nome from unidades where id=$1)', [uid, unidade[1]])
+      await q('update ocorrencias set onde=$2 where onde=(select nome from unidades where id=$1)', [uid, unidade[1]])
       await q('update unidades set nome=$2, letra=$3, codigo=$4, notas=$5 where id=$1', unidade)
       if (contrato) await q('update contratos set inquilino=$3, tratamento=$4, saudacao=$5, morada=$6, inicio=$7, renegociacao=$8, fim=$9, notas=$10 where id=$1 and unidade_id=$2', contrato)
     })
@@ -198,20 +200,56 @@ export async function procurar(ano: number) {
   return procurarCoeficiente(ano)
 }
 
-/** Regista as cartas como enviadas; a renda nova entra em vigor sozinha na data indicada. */
+/** Regista cartas como enviadas; a renda nova só conta quando se confirmar que já é paga. Ou ficam todas registadas, ou nenhuma. */
+async function registarCartas(cids: number[], ano: number, dc: string, registo = '') {
+  const [us, ks] = await Promise.all([lerUnidades(), lerCoeficientes()])
+  const novas = cids.map(cid => {
+    const u = us.find(u => contratoAtivo(u, hoje())?.id === cid)
+    if (!u) throw new Invalido('Contrato não encontrado.')
+    const a = aumentoDoAno(contratoAtivo(u, hoje())!, ano, y => ks.find(k => k.ano === y)?.valor ?? null, dc)
+    if (a.tipo === 'nao') throw new Invalido(`${u.nome}: ${a.motivo}.`)
+    if (a.tipo === 'enviado') throw new Invalido(`${u.nome}: este aumento já está registado.`)
+    return [cid, a.inicio, a.valor.toFixed(2), a.coeficiente.toFixed(4), dc, registo]
+  })
+  await tx(async q => {
+    for (const n of novas) await q('insert into rendas (contrato_id, inicio, valor, coeficiente, data_carta, registo) values ($1,$2,$3,$4,$5,$6)', n)
+  })
+}
 export async function marcarEnviada(_: Estado, f: FormData) {
   return fazer(async () => {
-    const cid = id(f, 'contrato_id'), ano = id(f, 'ano'), dc = dataObrig(f, 'data_carta', 'data da carta')
-    const [us, ks] = await Promise.all([lerUnidades(), lerCoeficientes()])
-    const c = us.map(u => contratoAtivo(u, hoje())).find(c => c?.id === cid)
-    if (!c) throw new Invalido('Contrato não encontrado.')
-    const a = aumentoDoAno(c, ano, y => ks.find(k => k.ano === y)?.valor ?? null, dc)
-    if (a.tipo === 'nao') throw new Invalido(`${a.motivo}.`)
-    if (a.tipo === 'enviado') throw new Invalido('Este aumento já está registado.')
-    await q('insert into rendas (contrato_id, inicio, valor, coeficiente, data_carta, registo) values ($1,$2,$3,$4,$5,$6)',
-      [cid, a.inicio, a.valor.toFixed(2), a.coeficiente.toFixed(4), dc, txt(f, 'registo')])
+    await registarCartas([id(f, 'contrato_id')], id(f, 'ano'), dataObrig(f, 'data_carta', 'data da carta'), txt(f, 'registo'))
     return 'Registada.'
   })
+}
+export async function marcarVarias(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const cids = [...new Set(f.getAll('c').map(Number))]
+    if (!cids.length) throw new Invalido('Escolhe pelo menos uma fração.')
+    await registarCartas(cids, id(f, 'ano'), dataObrig(f, 'data', 'data das cartas'))
+    return cids.length === 1 ? '1 carta marcada como enviada.' : `${cids.length} cartas marcadas como enviadas.`
+  })
+}
+
+/** Tarefas e queixas de uma fração. */
+export async function guardarOcorrencia(_: Estado, f: FormData) {
+  return fazer(async () => {
+    const tipo = txt(f, 'tipo'), d = dataObrig(f, 'data', 'data')
+    if (!TIPOS_OCORRENCIA.includes(tipo)) throw new Invalido('Escolhe se é uma tarefa ou uma queixa.')
+    if (f.has('feita') && d > hoje()) throw new Invalido('Essa data ainda não chegou.')
+    const [r] = await q(`insert into ocorrencias (onde, tipo, texto, data, resolvida_em) select nome, $2, $3, $4, $5 from unidades where id=$1 returning id`,
+      [id(f, 'unidade_id'), tipo, obrig(f, 'texto', 'descrição').slice(0, 1000), d, f.has('feita') ? d : null])
+    if (!r) throw new Invalido('Fração não encontrada.')
+    return 'Guardada.'
+  })
+}
+export async function resolverOcorrencia(_: Estado, f: FormData) {
+  return fazer(async () => {
+    await q('update ocorrencias set resolvida_em=$2 where id=$1', [id(f), f.has('reabrir') ? null : hoje()])
+    return f.has('reabrir') ? 'Reaberta.' : 'Resolvida.'
+  })
+}
+export async function apagarOcorrencia(_: Estado, f: FormData) {
+  return fazer(async () => { await q('delete from ocorrencias where id=$1', [id(f)]); return 'Apagada.' })
 }
 
 /** Lê e confirma os campos de uma despesa, e o ficheiro, se houver. */

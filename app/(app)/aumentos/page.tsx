@@ -1,28 +1,26 @@
 import Link from 'next/link'
-import { apagarRenda, marcarEnviada } from '@/app/acoes'
-import { Formulario } from '@/app/formulario'
 import { lerAumentos } from '@/lib/lote'
-import { coefTexto, dataCurta, euros, hoje, mesAno, percentagem, situacao, somarDias } from '@/lib/rendas'
+import { anoDosAumentos, coefTexto, dataCurta, euros, hoje, percentagem, situacao, somarDias } from '@/lib/rendas'
 import { AnularEnvios } from '../anular'
-import { ComecouAPagar } from '../pagamento'
 import { Ano } from './ano'
 import { Coeficiente } from './coeficiente'
+import { MarcarEnviadas } from './marcar'
 
-export default async function Aumentos({ searchParams }: { searchParams: Promise<{ ano?: string; f?: string }> }) {
+export default async function Aumentos({ searchParams }: { searchParams: Promise<{ ano?: string }> }) {
   const dia = hoje(), atual = Number(dia.slice(0, 4))
-  const { ano: anoPedido, f: aberta } = await searchParams, pedido = Number(anoPedido)
-  // O coeficiente do ano seguinte sai em setembro ou outubro.
-  const ano = pedido >= 2000 && pedido <= 2100 ? pedido : Number(dia.slice(5, 7)) >= 9 ? atual + 1 : atual
+  const pedido = Number((await searchParams).ano)
+  const ano = pedido >= 2000 && pedido <= 2100 ? pedido : anoDosAumentos(dia)
   const { linhas, k } = await lerAumentos(ano)
   const pintadas = linhas.map(l => ({ ...l, sit: situacao(l.a, dia) }))
   const comCarta = linhas.filter(l => l.a.tipo === 'previsto' && !l.falta.length)
 
   return (
     <>
-      <div className="cab"><h1>Aumentos de {ano}</h1>
+      <p><Link href="/">← Prédio</Link></p>
+      <div className="cab"><h1>Coeficiente e cartas de {ano}</h1>
         <Ano ano={ano} atual={atual} rotulo="Mudar de ano" /></div>
 
-      <div className="cartao"><h2>1. Coeficiente de {ano} {k && <span className="et ok">{coefTexto(k.valor)} ({percentagem(k.valor)})</span>}</h2>
+      <div className="cartao"><h2>Coeficiente de {ano} {k && <span className="et ok">{coefTexto(k.valor)} ({percentagem(k.valor)})</span>}</h2>
         {k?.aviso && k.dr_numero ? <>
           <p className="suave">Aviso n.º {k.aviso}, Diário da República n.º {k.dr_numero} de {dataCurta(k.data_dr)}</p>
           <details><summary>Alterar ou procurar outra vez</summary><Coeficiente key={ano} ano={ano} atual={atual} k={k} /></details>
@@ -31,45 +29,27 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
       {/* Fora da tabela porque cada linha já tem o seu formulário. */}
       <form id="cartas" action="/cartas" method="get"><input type="hidden" name="ano" value={ano} /></form>
       <div className="cartao">
-        <h2>2. Cartas</h2>
-        <p className="suave">Escolhe as frações e a data, vê as cartas e descarrega-as em Word. A carta tem de chegar ao inquilino pelo menos 30 dias antes de a nova renda começar.</p>
+        <h2>Várias cartas de uma vez</h2>
+        <p className="suave">Escolhe as frações e a data, descarrega as cartas em Word e, depois de as enviares, marca-as aqui. Os pagamentos confirmam-se em cada fração. A carta tem de chegar ao inquilino pelo menos 30 dias antes de a nova renda começar.</p>
         <div className="acoes">
           <label>Data das cartas<input form="cartas" type="date" name="data" defaultValue={dia} required /></label>
-          <button form="cartas" disabled={!comCarta.length}>Ver cartas escolhidas</button>
+          <button form="cartas" disabled={!comCarta.length}>Ver e descarregar</button>
+          <MarcarEnviadas formulario="cartas" desligado={!comCarta.length} />
         </div>
         <AnularEnvios cartas={linhas.map(l => ({ nome: l.u.nome, renda: l.a.tipo === 'enviado' ? l.a.renda : undefined }))} />
-        <ul className="legenda">
-          <li className="verde">Já paga a nova renda</li>
-          <li className="amarelo">Está na altura de enviar a carta ou de confirmar o pagamento</li>
-          <li className="vermelho">O prazo passou: carta por enviar ou nova renda por pagar</li>
-        </ul>
         <div className="rolar cima-4"><table>
-          <thead><tr><th /><th>Fração</th><th className="n">Renda atual</th><th className="n">Nova renda</th><th>Em vigor em</th><th>Receber até</th><th>3. Depois de enviar</th></tr></thead>
+          <thead><tr><th /><th>Fração</th><th className="n">Renda atual</th><th className="n">Nova renda</th><th>Em vigor em</th><th>Receber até</th><th>Situação</th></tr></thead>
           <tbody>{pintadas.map(({ u, c, a, falta, sit }) => (
-            <tr key={c.id} id={`f${u.id}`} className={`${sit.cor} ${String(u.id) === aberta ? 'aberta' : ''}`}>
+            <tr key={c.id} className={sit.cor}>
               <td>{a.tipo === 'previsto' && !falta.length && <input form="cartas" type="checkbox" name="c" value={c.id} aria-label={`Escolher ${u.nome}`} defaultChecked={a.limite >= dia && a.limite <= somarDias(dia, 45)} />}</td>
-              <td className="titulo"><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
+              <td className="titulo"><Link href={`/fracao/${u.id}#aumento`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
               {a.tipo === 'nao' ? <td colSpan={5} className="suave bloco">{a.motivo}</td> : <>
                 <td className="n" data-t="Renda atual">{euros(a.base.valor)}</td>
-                <td className="n" data-t="Nova renda"><div><b>{euros(a.valor)}</b><div className="suave peq">+{euros(a.valor - a.base.valor)}</div></div></td>
-                <td data-t="Em vigor em"><div>{dataCurta(a.inicio)}{a.inicio !== a.habitual && <div className="suave peq">Seria a {dataCurta(a.habitual)}, mas a carta já não chega a tempo. Se já a enviaste, regista a data verdadeira.</div>}</div></td>
-                <td data-t="Receber até"><div>{dataCurta(a.limite)}{a.tipo === 'previsto' && sit.cor && <div><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}</div></td>
-                <td className="bloco">{a.tipo === 'enviado' ? <>
-                    <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
-                    {sit.cor && sit.cor !== 'verde' && <div className="cima-1"><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}
-                    {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}
-                    {a.renda!.pago_desde && <div className="peq cima-1"><span className="et ok">Pago</span> desde {mesAno(a.renda!.pago_desde)}</div>}
-                    {a.renda!.data_carta && !a.renda!.pago_desde && <div className="cima-2"><ComecouAPagar r={a.renda!} /></div>}
-                    {a.renda!.data_carta && <div className="acoes cima-2">
-                      {!falta.length && <Link className="peq" href={`/cartas?ano=${ano}&c=${c.id}`}>Ver carta</Link>}
-                      <Formulario acao={apagarRenda} botao="Anular envio" classe="mau" mini confirmar={`Anular o registo de envio de ${u.nome}? A nova renda deixa de entrar em vigor.`}><input type="hidden" name="id" value={a.renda!.id} /></Formulario></div>}
-                  </> : falta.length ? <span className="et av">Falta: {falta.join(', ')}</span> : (
-                  <details><summary className="peq">Marcar como enviada</summary>
-                    <Formulario acao={marcarEnviada} botao="Confirmar envio" mini>
-                      <input type="hidden" name="contrato_id" value={c.id} /><input type="hidden" name="ano" value={ano} />
-                      <label>Data da carta<input type="date" name="data_carta" defaultValue={dia} required /></label>
-                      <label className="cima-2 baixo-2">Registo dos CTT (opcional)<input name="registo" /></label>
-                    </Formulario></details>)}</td>
+                <td className="n" data-t="Nova renda"><b>{euros(a.valor)}</b></td>
+                <td data-t="Em vigor em">{dataCurta(a.inicio)}</td>
+                <td data-t="Receber até">{dataCurta(a.limite)}</td>
+                <td data-t="Situação">{falta.length && a.tipo === 'previsto' ? <span className="et av">Falta: {falta.join(', ')}</span>
+                  : <span className={`et ${{ verde: 'ok', amarelo: 'av', vermelho: 'er', '': '' }[sit.cor]}`}>{sit.texto || (a.tipo === 'previsto' ? 'Por enviar' : a.renda!.data_carta ? 'Carta enviada' : 'Renda registada')}</span>}</td>
               </>}
             </tr>))}</tbody>
         </table></div>

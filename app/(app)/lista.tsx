@@ -7,11 +7,12 @@ export function Lista({ linhas }: { linhas: Linha[] }) {
   return (
     <div className="cartao rolar"><table>
       <thead><tr><th>Fração</th><th>Inquilino</th><th>Início do contrato</th><th>Renegociação</th><th className="n">Renda atual</th><th>Próximo aumento</th><th className="n">Nova renda</th></tr></thead>
-      <tbody>{linhas.map(({ u, c, futuro: entra, atual, prox, sit, emOrdem }) => (
+      <tbody>{linhas.map(({ u, c, futuro: entra, atual, prox, sit, emOrdem, abertas }) => (
         <tr key={u.id} className={emOrdem ? 'verde' : sit.cor}>
           <td className="titulo"><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{u.codigo}</div></td>
           <td className="bloco">{c ? c.inquilino : <span className="et av">Vaga</span>}
-            {entra && <div className="suave peq">Entra {entra.inquilino} a {dataCurta(entra.inicio)}</div>}</td>
+            {entra && <div className="suave peq">Entra {entra.inquilino} a {dataCurta(entra.inicio)}</div>}
+            {abertas.length > 0 && <div><span className="et">{abertas.length} por resolver</span></div>}</td>
           <td data-t="Início do contrato">{c ? dataCurta(c.inicio) : '—'}</td>
           <td data-t="Renegociação">{c?.renegociacao ? dataCurta(c.renegociacao) : '—'}</td>
           <td className="n" data-t="Renda atual">{atual ? euros(atual.valor) : '—'}</td>
