@@ -9,7 +9,7 @@ import { lerResumo, type Linha } from '@/lib/resumo'
 
 function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
   return (
-    <Link href={`/fracao/${l.u.id}`} className={`fr ${tipo} ${l.c ? '' : 'vaga'} ${l.sit.cor}`}>
+    <Link href={`/fracao/${l.u.id}`} className={`fr ${tipo} ${l.c ? '' : 'vaga'} ${l.emOrdem ? 'verde' : l.sit.cor}`}>
       {tipo === 'casa' && <span className="janelas" aria-hidden="true"><i /><i className="varanda" /><i /></span>}
       {tipo === 'loja' && <span className="montra" aria-hidden="true" />}
       {tipo === 'garagem' && <span className="portao" aria-hidden="true" />}
@@ -18,6 +18,7 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
         <span className="quem">{l.c ? l.c.inquilino : 'Vaga'}</span>
         {l.c?.fim && <span className="et av">Sai a {dataCurta(l.c.fim)}</span>}
         {l.futuro && <span className="et">Entra {l.futuro.inquilino} a {dataCurta(l.futuro.inicio)}</span>}
+        {l.emOrdem && <span className="et ok">Tudo em ordem</span>}
         {l.sit.cor && <span className={`et ${l.sit.cor === 'vermelho' ? 'er' : 'av'}`}>{l.sit.texto}</span>}
       </span>
     </Link>
@@ -73,7 +74,7 @@ export default async function Predio() {
                 <li key={l.u.id} className={l.sit.cor}><b>{l.u.nome}</b><span>{l.sit.cor === 'vermelho' && 'O prazo habitual passou. '}Carta tem de chegar até {dataCurta(l.prox!.limite)}</span></li>
               ))}</ul>
               <Link className="botao" href={`/aumentos?ano=${urgentes[0].prox!.inicio.slice(0, 4)}`}>Tratar das cartas</Link>
-            </> : confirmar.length === 0 && aPagar.length === 0 && <p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p>}
+            </> : confirmar.length === 0 && aPagar.length === 0 && <><span className="et ok">Tudo em ordem</span><p className="suave">Nenhuma carta para enviar nos próximos 45 dias.</p></>}
           </div>
         </aside>
         <div className="predio">

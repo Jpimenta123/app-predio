@@ -44,7 +44,7 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
                   <label className="larga">{i.ficheiro ? `Trocar o anexo (${i.ficheiro})` : 'Anexo'}: PDF, JPG ou PNG até {MAX_ANEXO / 1024 / 1024} MB<input type="file" name="anexo" accept=".pdf,.jpg,.jpeg,.png" /></label>
                 </div>
               </Formulario>
-              <p style={{ margin: '12px 0 0' }}><Link href={voltar}>Cancelar</Link></p>
+              <p className="cima-3"><Link href={voltar}>Cancelar</Link></p>
             </td></tr>
           ) : (
             <tr key={i.id} className={sit.cor}>
@@ -53,16 +53,16 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
               <td data-t="Pagar até">{dataCurta(i.prazo)}</td>
               <td className="n" data-t="Valor"><b>{euros(i.valor)}</b></td>
               <td className="bloco"><span className={`et ${{ verde: 'ok', amarelo: 'av', vermelho: 'er', '': '' }[sit.cor]}`}>{sit.texto}</span>
-                {i.pago_em ? <div className="suave peq">{dataCurta(i.pago_em)}</div> : <div style={{ marginTop: 6 }}><details className="abre"><summary>{i.valor < 0 ? 'Já recebi' : 'Já paguei'}</summary>
+                {i.pago_em ? <div className="suave peq">{dataCurta(i.pago_em)}</div> : <div className="cima-2"><details className="abre"><summary>{i.valor < 0 ? 'Já recebi' : 'Já paguei'}</summary>
                   <Formulario acao={pagarImposto} botao="Confirmar" mini><input type="hidden" name="id" value={i.id} />
-                    <label style={{ marginBottom: 8 }}>Data<input type="date" name="pago_em" defaultValue={dia} max={dia} required /></label></Formulario></details></div>}</td>
+                    <label className="baixo-2">Data<input type="date" name="pago_em" defaultValue={dia} max={dia} required /></label></Formulario></details></div>}</td>
               <td data-t="Anexo">{i.ficheiro ? <a href={`/api/anexo/${i.anexo}`} target="_blank" rel="noopener">Ver anexo</a> : '—'}</td>
               <td className="bloco"><div className="acoes"><Link className="botao sec mini" scroll={false} href={`${voltar}&editar=${i.id}`}>Editar</Link>
                 <Formulario acao={apagarImposto} botao="Apagar" classe="mau" mini confirmar={`Apagar ${i.tipo} de ${i.ano}, de € ${euros(i.valor)}? Não dá para desfazer.`}><input type="hidden" name="id" value={i.id} /></Formulario></div></td>
             </tr>)
         })}</tbody>
         <tfoot><tr><td colSpan={3}>Total de {ano}</td><td className="n" data-t={`Total de ${ano}`}>{euros(soma(linhas.map(i => i.valor)))}</td><td /><td /><td /></tr></tfoot>
-      </table></div> : <div className="cartao"><p className="suave" style={{ margin: 0 }}>Ainda não há impostos a pagar em {ano}.</p></div>}
+      </table></div> : <div className="cartao"><p className="suave cima-0">Ainda não há impostos a pagar em {ano}.</p></div>}
 
       <div className="cartao"><h2>Prazos habituais</h2>
         <dl className="porandar">
@@ -73,7 +73,7 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
           <div><dt>Pagar o IRS</dt><dd>até 31 de agosto</dd></div>
           <div><dt>AIMI</dt><dd>setembro</dd></div>
         </dl>
-        <p className="suave peq" style={{ margin: '14px 0 0' }}>A data certa é sempre a da nota de cobrança das Finanças, que pode mudar por causa de fins de semana.</p></div>
+        <p className="suave peq cima-4">A data certa é sempre a da nota de cobrança das Finanças, que pode mudar por causa de fins de semana.</p></div>
     </>
   )
 }

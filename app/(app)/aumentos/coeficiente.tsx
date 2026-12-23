@@ -28,7 +28,7 @@ export function Coeficiente({ ano, atual, k }: { ano: number; atual: number; k?:
 
   return (
     <div ref={caixa}>
-      <div style={{ marginBottom: 14 }}><Ano ano={ano} atual={atual} rotulo="Ano do coeficiente" /></div>
+      <div className="baixo-4"><Ano ano={ano} atual={atual} rotulo="Ano do coeficiente" /></div>
       <p><button className="sec" onClick={pesquisar} disabled={aProcurar}>{aProcurar ? 'A procurar…' : `Procurar o coeficiente de ${ano} na net`}</button></p>
       {erro && <div className="caixa er">A pesquisa falhou. Tenta outra vez ou escreve os valores à mão.</div>}
       {achados && (achados.length ? (

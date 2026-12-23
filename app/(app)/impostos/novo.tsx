@@ -61,14 +61,14 @@ export function NovoImposto({ ano }: { ano: number }) {
       </div>
       {linhas.length > 1 && <p className="suave">{linhas.map(l => `€ ${euros(l.valor)} até ${dataCurta(l.prazo)}`).join(' · ')}</p>}
       {c.tipo === 'IRS' && <p className="suave">Se for um reembolso, escreve o valor com um menos à frente, por exemplo -120,00.</p>}
-      <div className="acoes" style={{ alignItems: 'center' }}>
+      <div className="acoes centro">
         <button disabled={!!ocupado}>{ocupado || 'Guardar imposto'}</button>
         {anexo ? <span className="peq suave">Anexo: {anexo.nome} <button type="button" className="lig" onClick={() => setAnexo(null)}>Tirar</button></span>
-          : <label className="junta" style={{ minWidth: 0 }}>Juntar nota de cobrança ou recibo<input type="file" className="so-leitor" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" disabled={!!ocupado} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) ler(f) }} /></label>}
+          : <label className="junta">Juntar nota de cobrança ou recibo<input type="file" className="so-leitor" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" disabled={!!ocupado} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) ler(f) }} /></label>}
       </div>
       <div aria-live="polite">
-        {aviso.erro && <div className="caixa er" style={{ margin: '14px 0 0' }}>{aviso.erro}</div>}
-        {aviso.ok && <div className="caixa ok" style={{ margin: '14px 0 0' }}>{aviso.ok} {aviso.ano && aviso.ano !== String(ano) && <Link href={`/impostos?ano=${aviso.ano}`}>Ver {aviso.ano}</Link>}</div>}
+        {aviso.erro && <div className="caixa er cima-4">{aviso.erro}</div>}
+        {aviso.ok && <div className="caixa ok cima-4">{aviso.ok} {aviso.ano && aviso.ano !== String(ano) && <Link href={`/impostos?ano=${aviso.ano}`}>Ver {aviso.ano}</Link>}</div>}
       </div>
     </form>
   )

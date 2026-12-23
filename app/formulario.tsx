@@ -19,8 +19,8 @@ export function Formulario({ acao, botao, children, classe, confirmar, mini }: {
       {children}
       <button className={`${classe ?? ''} ${mini ? 'mini' : ''}`} disabled={aEnviar}>{aEnviar ? 'Um momento…' : botao}</button>
       <div aria-live="polite">
-        {estado?.erro && <div className="caixa er" style={{ margin: '12px 0 0' }}>{estado.erro}</div>}
-        {estado?.ok && <div className="caixa ok" style={{ margin: '12px 0 0' }}>{estado.ok}</div>}
+        {estado?.erro && <div className="caixa er cima-3">{estado.erro}</div>}
+        {estado?.ok && <div className="caixa ok cima-3">{estado.ok}</div>}
       </div>
     </form>
   )

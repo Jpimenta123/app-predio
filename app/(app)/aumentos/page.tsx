@@ -43,7 +43,7 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
           <li className="amarelo">Está na altura de enviar a carta ou de confirmar o pagamento</li>
           <li className="vermelho">O prazo passou: carta por enviar ou nova renda por pagar</li>
         </ul>
-        <div className="rolar" style={{ marginTop: 16 }}><table>
+        <div className="rolar cima-4"><table>
           <thead><tr><th /><th>Fração</th><th className="n">Renda atual</th><th className="n">Nova renda</th><th>Em vigor em</th><th>Receber até</th><th>3. Depois de enviar</th></tr></thead>
           <tbody>{pintadas.map(({ u, c, a, falta, sit }) => (
             <tr key={c.id} className={sit.cor}>
@@ -56,11 +56,11 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
                 <td data-t="Receber até"><div>{dataCurta(a.limite)}{a.tipo === 'previsto' && sit.cor && <div><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}</div></td>
                 <td className="bloco">{a.tipo === 'enviado' ? <>
                     <span className="et ok">{a.renda!.data_carta ? `Enviada em ${dataCurta(a.renda!.data_carta)}` : 'Renda registada'}</span>
-                    {sit.cor && sit.cor !== 'verde' && <div style={{ marginTop: 4 }}><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}
+                    {sit.cor && sit.cor !== 'verde' && <div className="cima-1"><span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span></div>}
                     {a.renda!.registo && <div className="suave peq">{a.renda!.registo}</div>}
-                    {a.renda!.pago_desde && <div className="peq">Paga a nova renda desde {mesAno(a.renda!.pago_desde)}</div>}
-                    {a.renda!.data_carta && !a.renda!.pago_desde && <div style={{ marginTop: 8 }}><ComecouAPagar r={a.renda!} /></div>}
-                    {a.renda!.data_carta && <div className="acoes" style={{ marginTop: 6 }}>
+                    {a.renda!.pago_desde && <div className="peq cima-1"><span className="et ok">Pago</span> desde {mesAno(a.renda!.pago_desde)}</div>}
+                    {a.renda!.data_carta && !a.renda!.pago_desde && <div className="cima-2"><ComecouAPagar r={a.renda!} /></div>}
+                    {a.renda!.data_carta && <div className="acoes cima-2">
                       {!falta.length && <Link className="peq" href={`/cartas?ano=${ano}&c=${c.id}`}>Ver carta</Link>}
                       <Formulario acao={apagarRenda} botao="Anular envio" classe="mau" mini confirmar={`Anular o registo de envio de ${u.nome}? A nova renda deixa de entrar em vigor.`}><input type="hidden" name="id" value={a.renda!.id} /></Formulario></div>}
                   </> : falta.length ? <span className="et av">Falta: {falta.join(', ')}</span> : (
@@ -68,7 +68,7 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
                     <Formulario acao={marcarEnviada} botao="Confirmar envio" mini>
                       <input type="hidden" name="contrato_id" value={c.id} /><input type="hidden" name="ano" value={ano} />
                       <label>Data da carta<input type="date" name="data_carta" defaultValue={dia} required /></label>
-                      <label style={{ margin: '8px 0' }}>Registo dos CTT (opcional)<input name="registo" /></label>
+                      <label className="cima-2 baixo-2">Registo dos CTT (opcional)<input name="registo" /></label>
                     </Formulario></details>)}</td>
               </>}
             </tr>))}</tbody>

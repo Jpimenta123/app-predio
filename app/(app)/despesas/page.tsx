@@ -41,7 +41,7 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
                 <label className="larga">{d.ficheiro ? `Trocar o anexo (${d.ficheiro})` : 'Anexo'}: PDF, JPG ou PNG até {MAX_ANEXO / 1024 / 1024} MB<input type="file" name="anexo" accept=".pdf,.jpg,.jpeg,.png" /></label>
               </div>
             </Formulario>
-            <p style={{ margin: '12px 0 0' }}><Link href={`/despesas?ano=${ano}`}>Cancelar</Link></p>
+            <p className="cima-3"><Link href={`/despesas?ano=${ano}`}>Cancelar</Link></p>
           </td></tr>
         ) : (
           <tr key={d.id}>
@@ -54,7 +54,7 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
               <Formulario acao={apagarDespesa} botao="Apagar" classe="mau" mini confirmar={`Apagar "${d.descricao}", de € ${euros(d.valor)}? O anexo também é apagado e não dá para desfazer.`}><input type="hidden" name="id" value={d.id} /></Formulario></div></td>
           </tr>))}</tbody>
         <tfoot><tr><td colSpan={3}>Total de {ano}</td><td className="n" data-t={`Total de ${ano}`}>{euros(soma(linhas))}</td><td /><td /></tr></tfoot>
-      </table></div> : <div className="cartao"><p className="suave" style={{ margin: 0 }}>Ainda não há despesas em {ano}.</p></div>}
+      </table></div> : <div className="cartao"><p className="suave cima-0">Ainda não há despesas em {ano}.</p></div>}
 
       {porAndar.length > 1 && <div className="cartao"><h2>Total por andar em {ano}</h2>
         <dl className="porandar">{porAndar.map(x => <div key={x.onde}><dt>{x.onde}</dt><dd>€ {euros(x.total)}</dd></div>)}</dl></div>}

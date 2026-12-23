@@ -22,7 +22,7 @@ export default async function Definicoes() {
         <p><a className="botao sec" href="/api/copia">Descarregar cópia</a></p>
         <details><summary>Carregar dados de uma cópia</summary>
           <Formulario acao={reporCopia} botao="Substituir os dados" classe="mau" confirmar="Isto substitui todos os dados que estão no site pelos do ficheiro. Continuar?">
-            <label style={{ marginBottom: 14 }}>Ficheiro<input type="file" name="ficheiro" accept=".json" required /></label>
+            <label className="baixo-4">Ficheiro<input type="file" name="ficheiro" accept=".json" required /></label>
           </Formulario></details>
       </div>
     </>
