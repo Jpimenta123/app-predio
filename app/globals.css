@@ -115,7 +115,7 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .tratar li b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--contorno)); margin-right: var(--e2) }
 
 /* Resumo das contas */
-.contas { max-width: 480px } .contas dl { margin: 0 0 var(--e4) } .contas dl div { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
+.contas { max-width: 480px } .contas dl { margin: 0 0 var(--e4) } .contas dl div { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0 } .contas dt span { display: block; font: 400 var(--t-nota) var(--familia); color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
 .contas .saldo { border-top: 1px solid var(--tinta) } .contas .saldo dt, .contas .saldo dd { font: 700 var(--t-seccao) var(--familia); color: var(--tinta) } .contas .saldo .neg { color: var(--erro) }
 .contas p { font: 400 var(--t-nota) var(--familia); color: var(--suave) }
 
