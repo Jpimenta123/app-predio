@@ -29,7 +29,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 ## Páginas
 
 - **Prédio** (`/`): "A tratar" (cada aviso abre o sítio onde se resolve), totais, coeficiente do ano e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
-- **Fração** (`/fracao/[id]`): tudo sobre essa fração. O aumento em curso em três passos (coeficiente, carta, pagamento), tarefas e queixas por resolver, e o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
+- **Fração** (`/fracao/[id]`): tudo sobre essa fração. "A fazer" junta o aumento em curso em três passos (coeficiente, carta, pagamento), as tarefas e queixas por resolver e os botões para acrescentar tarefas, obras e rendas. Depois vem o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
 - **Coeficiente e várias cartas** (`/aumentos?ano=`): abre-se a partir do Prédio. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
 - **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.

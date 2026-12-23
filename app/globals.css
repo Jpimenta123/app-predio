@@ -127,11 +127,12 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 /* Página de uma fração */
 .valor { font: 700 var(--t-valor) var(--familia); letter-spacing: -.02em; margin-right: var(--e3) }
 .parte { margin-bottom: var(--e7); scroll-margin-top: var(--e5) } .mudanca { font: 400 var(--t-destaque) var(--familia) }
+.aumento { scroll-margin-top: var(--e5) } #a-fazer > .acoes { margin-bottom: var(--e5) } .aumento h3 { font: 600 var(--t-destaque) var(--familia); margin: 0 0 var(--e1) }
 .passos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha) }
 .passos li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--e2) var(--e4); padding: var(--e4) 0; border-bottom: 1px solid var(--linha) }
 .passos li > b { display: flex; gap: var(--e2); align-self: start } .passos li > b::before { content: ""; box-sizing: border-box; flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--contorno); border-radius: 50%; text-align: center; font-size: 13px; line-height: 16px }
 .passos .feito > b::before { content: "✓"; background: var(--ok-m); border-color: var(--ok-m); color: #fff } .passos .agora > b::before { border: 6px solid var(--acao) } .passos .depois > b { color: var(--suave); font-weight: 400 }
-.eventos { list-style: none; margin: 0 0 var(--e4); padding: 0 } .eventos li { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: var(--e1) var(--e4); align-items: start; padding: var(--e3) 0; border-bottom: 1px solid var(--linha) }
+.eventos { list-style: none; margin: 0 0 var(--e4); padding: 0 } .eventos li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--e1) var(--e4); align-items: start; padding: var(--e3) 0; border-bottom: 1px solid var(--linha) }
 .quando { color: var(--suave) }
 /* Histórico: uma linha do tempo vertical. Cada acontecimento abre para mostrar os detalhes. */
 .ponto { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tipo-pessoa) } .ponto.rendas { background: var(--tipo-renda) } .ponto.obras { background: var(--tipo-obra) } .ponto.queixas { background: var(--tipo-queixa) }

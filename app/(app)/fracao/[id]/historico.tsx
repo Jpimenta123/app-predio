@@ -1,9 +1,8 @@
 import Link from 'next/link'
-import { apagarDespesa, apagarOcorrencia, apagarRenda, guardarDespesa, novaRenda, resolverOcorrencia } from '@/app/acoes'
+import { apagarDespesa, apagarOcorrencia, apagarRenda, resolverOcorrencia } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { TextoEditavel } from '@/app/texto'
 import { faltaNaCarta } from '@/lib/carta'
-import { MAX_ANEXO } from '@/lib/despesas'
 import type { Evento } from '@/lib/historico'
 import { aplicar, coefTexto, dataCurta, euros, MESES, mesAno, porConfirmar, type Coeficiente, type Contrato, type Renda, type Unidade } from '@/lib/rendas'
 
@@ -69,29 +68,6 @@ export function Historico({ u, c, ks, eventos, dia }: { u: Unidade; c?: Contrato
     <section className="parte" id="historico"><h2>Histórico</h2>
       {eventos.length ? <ul className="crono">{eventos.map(e => <Acontecimento key={e.chave} e={e} p={partes(e, u, carta, dia)} />)}</ul>
         : <p className="suave cima-4">Ainda não há nada aqui.</p>}
-      <div className="acoes cima-4">
-        <details className="abre largo"><summary>Acrescentar obra ou despesa</summary>
-          <Formulario key={eventos.length} acao={guardarDespesa} botao="Guardar">
-            <input type="hidden" name="onde" value={u.nome} />
-            <div className="grelha">
-              <label>Data<input type="date" name="data" defaultValue={dia} required /></label>
-              <label>Descrição<input name="descricao" maxLength={200} required /></label>
-              <label>Valor (€)<input name="valor" inputMode="decimal" required /></label>
-              <label>Fatura (opcional): PDF, JPG ou PNG até {MAX_ANEXO / 1024 / 1024} MB<input type="file" name="anexo" accept=".pdf,.jpg,.jpeg,.png" /></label>
-            </div>
-            <p className="suave peq">Também conta nas despesas, em Contas. Se não teve custo, regista-a em &quot;A fazer&quot; como tarefa já resolvida.</p>
-          </Formulario></details>
-        {c && <details className="abre largo"><summary>Acrescentar renda à mão</summary>
-          <Formulario key={c.rendas.length} acao={novaRenda} botao="Guardar">
-            <input type="hidden" name="contrato_id" value={c.id} />
-            <div className="grelha">
-              <label>Em vigor desde<input type="date" name="inicio" required /></label>
-              <label>Renda (€)<input name="valor" inputMode="decimal" required /></label>
-              <label>Coeficiente (opcional)<input name="coeficiente" inputMode="decimal" placeholder="1,0256" /></label>
-              <label>Nota<input name="nota" /></label>
-            </div>
-          </Formulario></details>}
-      </div>
     </section>
   )
 }
