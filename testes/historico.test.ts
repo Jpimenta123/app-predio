@@ -16,9 +16,14 @@ test('junta vários inquilinos, do mais recente para o mais antigo', () => {
     contrato(2, '2025-01-01', null, [renda(21, '2025-01-01', 500), renda(22, '2026-01-01', 510, { data_carta: '2025-11-10' })]),
     contrato(1, '2020-01-01', '2024-12-31', [renda(11, '2020-01-01', 400)]),
   ])
-  assert.deepEqual(chaves(u, [], [], '2026-06-01'), ['r22', 'c22', 'r21', 'e2', 's1', 'r11', 'e1'])
-  const carta = historico(u, [], [], '2026-06-01').find(e => e.tipo === 'carta')
-  assert.equal(carta?.tipo === 'carta' && carta.ant?.valor, 500)
+  assert.deepEqual(chaves(u, [], [], '2026-06-01'), ['r22', 'e2', 's1', 'e1'])
+  const [aumento, entrada] = historico(u, [], [], '2026-06-01')
+  assert.equal(aumento.tipo === 'renda' && aumento.ant?.valor, 500)
+  assert.equal(entrada.tipo === 'entrada' && entrada.r?.valor, 500)
+})
+
+test('a renda inicial só se junta à entrada se começar no mesmo dia', () => {
+  assert.deepEqual(chaves(fracao([contrato(1, '2019-05-01', null, [renda(11, '2020-01-01', 400)])]), [], [], '2026-06-01'), ['r11', 'e1'])
 })
 
 test('só entram obras, tarefas e queixas desta fração, resolvidas ou não', () => {

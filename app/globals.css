@@ -11,6 +11,8 @@
   --ok: #14613c; --ok-f: #e6f4ec; --ok-m: #2f9e64;
   --aviso: #7d4a00; --aviso-f: #fff3d6; --aviso-m: #b87900;
   --erro: #a02a1d; --erro-f: #fdece9; --erro-m: #cf3a2a;
+  /* Tipo de acontecimento, só nos pontos do histórico */
+  --tipo-renda: #378add; --tipo-obra: #7f77dd; --tipo-queixa: #d85a30; --tipo-pessoa: #878787;
   /* Letra: tamanho/linha */
   --t-nota: 14px/20px; --t-corpo: 16px/24px; --t-destaque: 18px/24px; --t-seccao: 20px/28px; --t-titulo: 28px/36px; --t-valor: 36px/44px;
   --familia: var(--letra), "Segoe UI", sans-serif;
@@ -130,7 +132,16 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .passos li > b { display: flex; gap: var(--e2); align-self: start } .passos li > b::before { content: ""; box-sizing: border-box; flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--contorno); border-radius: 50%; text-align: center; font-size: 13px; line-height: 16px }
 .passos .feito > b::before { content: "✓"; background: var(--ok-m); border-color: var(--ok-m); color: #fff } .passos .agora > b::before { border: 6px solid var(--acao) } .passos .depois > b { color: var(--suave); font-weight: 400 }
 .eventos { list-style: none; margin: 0 0 var(--e4); padding: 0 } .eventos li { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: var(--e1) var(--e4); align-items: start; padding: var(--e3) 0; border-bottom: 1px solid var(--linha) }
-.quando { color: var(--suave) } .troca + .eventos { margin-top: var(--e4) }
+.quando { color: var(--suave) }
+/* Histórico: uma linha do tempo vertical. Cada acontecimento abre para mostrar os detalhes. */
+.ponto { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tipo-pessoa) } .ponto.rendas { background: var(--tipo-renda) } .ponto.obras { background: var(--tipo-obra) } .ponto.queixas { background: var(--tipo-queixa) }
+.crono { list-style: none; margin: var(--e4) 0; padding: 0 } .crono li { position: relative }
+.crono li::before { content: ""; position: absolute; left: 81px; top: 0; bottom: 0; width: 2px; background: var(--linha) } .crono li:first-child::before { top: 18px } .crono li:last-child::before { bottom: auto; height: 18px } .crono li:only-child::before { display: none }
+.crono summary { display: grid; grid-template-columns: 64px 12px minmax(0, 1fr) 12px; gap: var(--e3); align-items: start; padding: 6px 0; list-style: none; color: var(--tinta); font-weight: 400; border-radius: var(--canto) } .crono summary::-webkit-details-marker { display: none }
+.crono summary::after { content: "▸"; color: var(--acao); transition: transform .15s } .crono [open] > summary::after { transform: rotate(90deg) } .crono summary:hover { background: var(--cal) } .crono details[open] > summary { margin: 0 }
+.crono time { font: 400 var(--t-nota) var(--familia); line-height: 24px; color: var(--suave); white-space: nowrap } .crono summary .ponto { position: relative; margin-top: 6px }
+.resumo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e4) } .resumo b { font-weight: 600; min-width: 0; overflow-wrap: anywhere } .lado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); color: var(--suave) }
+.detalhes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--e2) var(--e5); padding: 0 var(--e5) var(--e4) 100px; font: 400 var(--t-nota) var(--familia); color: var(--suave) } .detalhes .notas { color: var(--tinta) }
 .dobra { border-top: 1px solid var(--linha); padding: var(--e4) 0 } .dobra:last-child { border-bottom: 1px solid var(--linha) }
 .abre.largo[open] { display: block; width: 100%; padding: var(--e4); background: var(--cal); border-radius: var(--canto-painel) } .abre.largo[open] > summary { margin-bottom: var(--e4) }
 .opcao { display: flex; align-items: center; gap: var(--e2) } .opcao input { margin: 0 }
@@ -202,7 +213,7 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 }
 @media (max-width: 560px) {
   .passos li, .eventos li { grid-template-columns: minmax(0, 1fr) } .passos li > div { padding-left: 28px }
-  .parte .troca { display: grid; grid-template-columns: 1fr 1fr } .parte .troca a:nth-child(3) { border-left: 0 } .parte .troca a:nth-child(n+3) { border-top: 1px solid var(--acao) }
+  .detalhes { padding-right: 0 }
   .cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar { padding: var(--e4) }
   .telhado { height: 30px } .piso { margin: 0 6px; padding: 30px 8px 10px; gap: 8px } .piso .num { left: 8px; top: 0; transform: none; border-radius: 0 0 var(--canto) var(--canto) }
   .piso.gar > div { grid-template-columns: 1fr 1fr; gap: 8px } .placa { padding: 8px 10px 10px }

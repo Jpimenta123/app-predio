@@ -25,10 +25,10 @@ function Dado({ nome, children }: { nome: string; children: React.ReactNode }) {
   return <div><dt>{nome}</dt><dd>{children || '—'}</dd></div>
 }
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; renda?: string; guardado?: string; ver?: string }> }
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string; renda?: string; guardado?: string }> }
 
 export default async function Fracao({ params, searchParams }: Props) {
-  const [{ id }, { editar, renda, guardado, ver }, { linhas, ks, ocorrencias, dia }, despesas] = await Promise.all([params, searchParams, lerResumo(), lerDespesas()])
+  const [{ id }, { editar, renda, guardado }, { linhas, ks, ocorrencias, dia }, despesas] = await Promise.all([params, searchParams, lerResumo(), lerDespesas()])
   const linha = linhas.find(x => String(x.u.id) === id)
   if (!linha) notFound()
   const { u, atual, futuro } = linha
@@ -101,7 +101,7 @@ export default async function Fracao({ params, searchParams }: Props) {
 
       <Aumento l={linha} ks={ks} dia={dia} />
       <AFazer uid={u.id} abertas={linha.abertas} total={eventos.length} dia={dia} />
-      <Historico u={u} c={c} eventos={eventos} ver={ver} dia={dia} />
+      <Historico u={u} c={linha.c} ks={ks} eventos={eventos} dia={dia} />
 
       {futuro && <section className="parte"><h2>Entra a {dataCurta(futuro.inicio)}: {futuro.inquilino}</h2>
         <p>Renda inicial: € {futuro.rendas[0] ? euros(futuro.rendas[0].valor) : '—'}</p>
