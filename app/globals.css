@@ -55,7 +55,7 @@ main { max-width: 1220px; margin: auto; padding: var(--e6) var(--e5) var(--e8) }
 
 /* Blocos: a informação fica sobre branco; só os formulários têm fundo. */
 .cartao { margin-bottom: var(--e7) }
-.cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar, .entrar .cartao { background: var(--cal); border-radius: var(--canto-painel); padding: var(--e5) }
+.cartao:not(.rolar, :has(table)):has(> form, .grelha), .entrar .cartao { background: var(--cal); border-radius: var(--canto-painel); padding: var(--e5) }
 .totais { display: flex; flex-wrap: wrap; gap: var(--e4) var(--e7); margin-bottom: var(--e6) }
 .totais div { display: flex; flex-direction: column } .totais strong { font: 700 var(--t-titulo) var(--familia); letter-spacing: -.01em }
 .caixa { padding: var(--e3) var(--e4); border-radius: var(--canto-painel); margin-bottom: var(--e4); background: var(--aviso-f); color: var(--aviso) }
@@ -70,10 +70,7 @@ main { max-width: 1220px; margin: auto; padding: var(--e6) var(--e5) var(--e8) }
 table { width: 100%; border-collapse: collapse } th, td { padding: var(--e3) var(--e4); text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top }
 th { font: 400 var(--t-nota) var(--familia); color: var(--suave); white-space: nowrap; border-bottom-color: var(--contorno) }
 tbody tr:last-child td { border-bottom: 0 } tbody tr:hover { background: var(--cal) }
-/* A linha que se abriu a partir de um aviso. */
-tbody tr.aberta { background: var(--aviso-f) } tr[id] { scroll-margin-top: var(--e6) }
 tbody tr.verde { box-shadow: inset 0 0 0 2px var(--cor) }
-tfoot td { font-weight: 700; border-top: 1px solid var(--tinta); border-bottom: 0 }
 th.n, td.n { text-align: right; white-space: nowrap }
 
 /* Botões e campos */
@@ -135,14 +132,16 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .fazer a::before { content: ""; position: absolute; left: 4px; top: 19px; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--contorno)) } .fazer a::after { content: "›"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 20px }
 .escolha { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5) } .escolha legend { padding: 0; font-weight: 600; margin-bottom: var(--e2) } .escolha label { display: flex; align-items: center; gap: var(--e2); font-weight: 400; min-height: 32px; white-space: nowrap } .escolha input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0 }
 /* Histórico: uma linha do tempo vertical. Cada acontecimento abre para mostrar os detalhes. */
-.ponto { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tipo-pessoa) } .ponto.rendas { background: var(--tipo-renda) } .ponto.obras { background: var(--tipo-obra) } .ponto.queixas { background: var(--tipo-queixa) }
-.crono { list-style: none; margin: var(--e4) 0; padding: 0 } .crono li { position: relative }
+.ponto { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tipo-pessoa) } .ponto.rendas { background: var(--tipo-renda) } .ponto.obras { background: var(--tipo-obra) } .ponto.queixas { background: var(--tipo-queixa) } .ponto:is(.verde, .amarelo, .vermelho) { background: var(--cor) }
+.crono { list-style: none; margin: var(--e4) 0; padding: 0 } .crono li { position: relative; scroll-margin-top: var(--e6) }
 .crono li::before { content: ""; position: absolute; left: 81px; top: 0; bottom: 0; width: 2px; background: var(--linha) } .crono li:first-child::before { top: 18px } .crono li:last-child::before { bottom: auto; height: 18px } .crono li:only-child::before { display: none }
 .crono summary { display: grid; grid-template-columns: 64px 12px minmax(0, 1fr) 12px; gap: var(--e3); align-items: start; padding: 6px 0; list-style: none; color: var(--tinta); font-weight: 400; border-radius: var(--canto) } .crono summary::-webkit-details-marker { display: none }
 .crono summary::after { content: "▸"; color: var(--acao); transition: transform .15s } .crono [open] > summary::after { transform: rotate(90deg) } .crono summary:hover { background: var(--cal) } .crono details[open] > summary { margin: 0 }
 .crono time { font: 400 var(--t-nota) var(--familia); line-height: 24px; color: var(--suave); white-space: nowrap } .crono summary .ponto { position: relative; margin-top: 6px }
 .resumo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e4) } .resumo b { font-weight: 600; min-width: 0; overflow-wrap: anywhere } .lado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); color: var(--suave) }
-.detalhes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--e2) var(--e5); padding: 0 var(--e5) var(--e4) 100px; font: 400 var(--t-nota) var(--familia); color: var(--suave) } .detalhes .notas { color: var(--tinta) }
+.detalhes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--e2) var(--e5); padding: 0 var(--e5) var(--e4) 100px; font: 400 var(--t-nota) var(--familia); color: var(--suave) } .detalhes .notas { color: var(--tinta) } .lado b { color: var(--tinta); white-space: nowrap }
+.edicao { position: relative; margin: var(--e2) 0 var(--e4); padding: var(--e4); background: var(--cal); border-radius: var(--canto-painel) }
+.pagar { margin-top: var(--e2) } .pagar form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e2) } .pagar input { min-height: var(--alvo-mini); padding-block: 2px }
 .dobra { border-top: 1px solid var(--linha); padding: var(--e4) 0 } .dobra:last-child { border-bottom: 1px solid var(--linha) }
 .abre.largo[open] { display: block; width: 100%; padding: var(--e4); background: var(--cal); border-radius: var(--canto-painel) } .abre.largo[open] > summary { margin-bottom: var(--e4) }
 .opcao { display: flex; align-items: center; gap: var(--e2) } .opcao input { margin: 0 }
@@ -182,7 +181,7 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .anos a { flex: none; padding: var(--e2) 0; border-bottom: 3px solid transparent; text-decoration: none; color: var(--suave) } .anos a:hover { border-color: var(--contorno) } .anos a[aria-current] { border-color: var(--acao) }
 .anos a:focus-visible { outline-offset: -3px }
 .anos b { display: block; font: 600 var(--t-destaque) var(--familia); color: var(--tinta) }
-.largar.arrasta { outline: 3px dashed var(--acao) }
+.arrasta { outline: 3px dashed var(--acao) }
 .recusados { margin: var(--e1) 0 0; padding-left: 20px }
 .rascunhos { list-style: none; margin: var(--e5) 0 var(--e4); padding: 0; border-top: 1px solid var(--linha) }
 .rascunhos li { display: grid; grid-template-columns: 20px 155px minmax(0, 1fr) 170px 120px; gap: var(--e2) var(--e3); align-items: end; padding: var(--e4) 0; border-bottom: 1px solid var(--linha) }
@@ -204,7 +203,7 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
   .topo nav { order: 3; flex: 0 0 calc(100% + 32px); margin: var(--e1) -16px 0; padding: 0 var(--e1); overflow-x: auto; scrollbar-width: none } .topo nav a:focus-visible { outline-offset: -3px }
   main { padding: var(--e5) var(--e4) var(--e7) }
   /* Cada linha da tabela passa a um bloco, com o nome da coluna ao lado do valor. */
-  .rolar { overflow: visible } .rolar table, .rolar tbody, .rolar tfoot, .rolar tr { display: block } .rolar thead { display: none }
+  .rolar { overflow: visible } .rolar table, .rolar tbody, .rolar tr { display: block } .rolar thead { display: none }
   .rolar tr { padding: var(--e4); border-bottom: 1px solid var(--linha) } .rolar tbody:last-child tr:last-child { border: 0 }
   .rolar td, .rolar td.n { display: flex; justify-content: space-between; gap: var(--e4); padding: var(--e1) 0; border: 0; text-align: right; white-space: normal } .rolar td:empty { display: none }
   .rolar td[data-t]::before { content: attr(data-t); color: var(--suave); font-weight: 400; text-align: left; flex: none }
@@ -215,7 +214,7 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 @media (max-width: 560px) {
   .passos li { grid-template-columns: minmax(0, 1fr) } .passos li > div { padding-left: 28px }
   .detalhes { padding-right: 0 } .parte { padding: var(--e4) }
-  .cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar { padding: var(--e4) }
+  .cartao:not(.rolar, :has(table)):has(> form, .grelha) { padding: var(--e4) }
   .telhado { height: 30px } .piso { margin: 0 6px; padding: 30px 8px 10px; gap: 8px } .piso .num { left: 8px; top: 0; transform: none; border-radius: 0 0 var(--canto) var(--canto) }
   .piso.gar > div { grid-template-columns: 1fr 1fr; gap: 8px } .placa { padding: 8px 10px 10px }
   .folha { padding: 24px 20px; min-height: 0 } .folha .dest { margin-left: 25% }

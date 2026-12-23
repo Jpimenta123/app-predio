@@ -4,7 +4,8 @@ import { Formulario } from '@/app/formulario'
 import { lerDespesas, lerImpostos } from '@/lib/bd'
 import { MAX_ANEXO } from '@/lib/despesas'
 import { situacaoImposto, TIPOS_IMPOSTO } from '@/lib/impostos'
-import { dataCurta, euros, hoje } from '@/lib/rendas'
+import { COR, dataCurta, diaCurto, euros, hoje } from '@/lib/rendas'
+import { Acontecimento } from '../acontecimento'
 import { anosDasContas, CabecalhoContas } from '../contas/cabecalho'
 import { NovoImposto } from './novo'
 
@@ -15,22 +16,31 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
   const dia = hoje(), atual = Number(dia.slice(0, 4))
   const { ano, anos } = anosDasContas(pedido, atual, despesas, todos)
   const doAno = (a: number) => todos.filter(i => i.prazo.startsWith(`${a}-`))
-  const linhas = doAno(ano)
+  // Do mais recente para o mais antigo, como nas despesas e no histórico das frações.
+  const linhas = doAno(ano).toReversed()
   const falta = soma(linhas.filter(i => !i.pago_em && i.valor > 0).map(i => i.valor))
 
   return (
     <>
       <CabecalhoContas seccao="/impostos" ano={ano} anos={anos} valor={a => `€ ${euros(soma(doAno(a).map(i => i.valor)))}`}
-        nota={`Impostos a pagar em ${ano}${linhas.length ? (falta > 0 ? `: falta pagar € ${euros(falta)}` : ': tudo pago') : ''}`} />
+        nota={linhas.length ? (falta > 0 ? `Falta pagar € ${euros(falta)}` : 'Tudo pago') : undefined} />
 
-      <NovoImposto key={ano} ano={ano} />
-
-      {linhas.length ? <div className="cartao rolar"><table>
-        <thead><tr><th>Imposto</th><th>Relativo a</th><th>Pagar até</th><th className="n">Valor</th><th>Situação</th><th>Anexo</th><th /></tr></thead>
-        <tbody>{linhas.map(i => {
+      <section className="parte"><h2>Impostos a pagar em {ano}</h2>
+        <NovoImposto key={ano} ano={ano} />
+        {linhas.length ? <ul className="crono">{linhas.map(i => {
           const sit = situacaoImposto(i, dia), voltar = `/impostos?ano=${ano}`
-          return String(i.id) === editar ? (
-            <tr key={i.id}><td colSpan={7} className="bloco">
+          return <Acontecimento key={i.id} id={`i${i.id}`} data={i.prazo} quando={diaCurto(i.prazo)} ponto={sit.cor} aberto={String(i.id) === aberto}
+            titulo={i.tipo === 'Outro' && i.descricao ? i.descricao : `${i.tipo} de ${i.ano}`}
+            lado={<><span className={`et ${COR[sit.cor]}`}>{sit.texto}</span><b>€ {euros(i.valor)}</b></>}
+            detalhes={<><div>{i.valor < 0 ? 'Data prevista:' : 'Pagar até'} {dataCurta(i.prazo)}. Relativo a {i.ano}.</div>
+              {i.pago_em && <div>{sit.texto} em {dataCurta(i.pago_em)}.</div>}
+              {i.descricao && i.tipo !== 'Outro' && <div>{i.descricao}</div>}
+              {!i.pago_em && <div className="pagar"><Formulario acao={pagarImposto} botao={i.valor < 0 ? 'Já recebi' : 'Já paguei'} mini><input type="hidden" name="id" value={i.id} />
+                <label>{i.valor < 0 ? 'Recebido em' : 'Pago em'}<input type="date" name="pago_em" defaultValue={dia} max={dia} required /></label></Formulario></div>}</>}
+            botoes={<>{i.ficheiro && <a className="botao sec mini" href={`/api/anexo/${i.anexo}`} target="_blank" rel="noopener">Ver anexo</a>}
+              <Link className="botao sec mini" scroll={false} href={`${voltar}&editar=${i.id}`}>Editar</Link>
+              <Formulario acao={apagarImposto} botao="Apagar" classe="mau" mini confirmar={`Apagar ${i.tipo} de ${i.ano}, de € ${euros(i.valor)}? Não dá para desfazer.`}><input type="hidden" name="id" value={i.id} /></Formulario></>}
+            edicao={String(i.id) === editar && <>
               <Formulario acao={editarImposto} botao="Guardar alterações">
                 <input type="hidden" name="id" value={i.id} />
                 <div className="grelha">
@@ -43,27 +53,11 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
                   <label className="larga">{i.ficheiro ? `Trocar o anexo (${i.ficheiro})` : 'Anexo'}: PDF, JPG ou PNG até {MAX_ANEXO / 1024 / 1024} MB<input type="file" name="anexo" accept=".pdf,.jpg,.jpeg,.png" /></label>
                 </div>
               </Formulario>
-              <p className="cima-3"><Link href={voltar}>Cancelar</Link></p>
-            </td></tr>
-          ) : (
-            <tr key={i.id} id={`i${i.id}`} className={`${sit.cor} ${String(i.id) === aberto ? 'aberta' : ''}`}>
-              <td className="titulo"><b>{i.tipo}</b>{i.descricao && <div className="suave peq">{i.descricao}</div>}</td>
-              <td data-t="Relativo a">{i.ano}</td>
-              <td data-t="Pagar até">{dataCurta(i.prazo)}</td>
-              <td className="n" data-t="Valor"><b>{euros(i.valor)}</b></td>
-              <td className="bloco"><span className={`et ${{ verde: 'ok', amarelo: 'av', vermelho: 'er', '': '' }[sit.cor]}`}>{sit.texto}</span>
-                {i.pago_em ? <div className="suave peq">{dataCurta(i.pago_em)}</div> : <div className="cima-2"><details className="abre"><summary>{i.valor < 0 ? 'Já recebi' : 'Já paguei'}</summary>
-                  <Formulario acao={pagarImposto} botao="Confirmar" mini><input type="hidden" name="id" value={i.id} />
-                    <label className="baixo-2">Data<input type="date" name="pago_em" defaultValue={dia} max={dia} required /></label></Formulario></details></div>}</td>
-              <td data-t="Anexo">{i.ficheiro ? <a href={`/api/anexo/${i.anexo}`} target="_blank" rel="noopener">Ver anexo</a> : '—'}</td>
-              <td className="bloco"><div className="acoes"><Link className="botao sec mini" scroll={false} href={`${voltar}&editar=${i.id}`}>Editar</Link>
-                <Formulario acao={apagarImposto} botao="Apagar" classe="mau" mini confirmar={`Apagar ${i.tipo} de ${i.ano}, de € ${euros(i.valor)}? Não dá para desfazer.`}><input type="hidden" name="id" value={i.id} /></Formulario></div></td>
-            </tr>)
-        })}</tbody>
-        <tfoot><tr><td colSpan={3}>Total de {ano}</td><td className="n" data-t={`Total de ${ano}`}>{euros(soma(linhas.map(i => i.valor)))}</td><td /><td /><td /></tr></tfoot>
-      </table></div> : <div className="cartao"><p className="suave cima-0">Ainda não há impostos a pagar em {ano}.</p></div>}
+              <p className="cima-3"><Link scroll={false} href={voltar}>Cancelar</Link></p></>} />
+        })}</ul> : <p className="suave cima-4">Ainda não há impostos a pagar em {ano}.</p>}
+      </section>
 
-      <div className="cartao"><h2>Prazos habituais</h2>
+      <details className="dobra"><summary>Prazos habituais</summary>
         <dl className="porandar">
           <div><dt>IMI até € 100</dt><dd>maio</dd></div>
           <div><dt>IMI de € 100 a € 500</dt><dd>maio e novembro</dd></div>
@@ -72,7 +66,7 @@ export default async function Impostos({ searchParams }: { searchParams: Promise
           <div><dt>Pagar o IRS</dt><dd>até 31 de agosto</dd></div>
           <div><dt>AIMI</dt><dd>setembro</dd></div>
         </dl>
-        <p className="suave peq cima-4">A data certa é sempre a da nota de cobrança das Finanças, que pode mudar por causa de fins de semana.</p></div>
+        <p className="suave peq cima-4">A data certa é sempre a da nota de cobrança das Finanças, que pode mudar por causa de fins de semana.</p></details>
     </>
   )
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { apagarDespesa, apagarOcorrencia, apagarRenda, resolverOcorrencia } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
+import { Acontecimento } from '../../acontecimento'
 import { TextoEditavel } from '@/app/texto'
 import { faltaNaCarta } from '@/lib/carta'
 import { curto, type Evento } from '@/lib/historico'
@@ -46,15 +47,6 @@ function partes(e: Evento, u: Unidade, carta: (r: Renda, c: Contrato) => string 
   }
 }
 
-function Acontecimento({ e, p }: { e: Evento; p: Partes }) {
-  return (
-    <li><details>
-      <summary><time dateTime={e.data}>{mes(e.data)}</time><i className={`ponto ${p.ponto}`} aria-hidden="true" /><span className="resumo"><b>{p.titulo}</b>{p.lado && <span className="lado">{p.lado}</span>}</span></summary>
-      <div className="detalhes"><div>{p.detalhes}</div>{p.botoes && <div className="acoes centro">{p.botoes}</div>}</div>
-    </details></li>
-  )
-}
-
 export function Historico({ u, c, ks, eventos, dia }: { u: Unidade; c?: Contrato; ks: Coeficiente[]; eventos: Evento[]; dia: string }) {
   // A carta só se consegue voltar a escrever para o inquilino atual e com os dados do Aviso desse ano.
   const carta = (r: Renda, de: Contrato) => {
@@ -63,7 +55,7 @@ export function Historico({ u, c, ks, eventos, dia }: { u: Unidade; c?: Contrato
   }
   return (
     <section className="parte" id="historico"><h2>Histórico</h2>
-      {eventos.length ? <ul className="crono">{eventos.map(e => <Acontecimento key={e.chave} e={e} p={partes(e, u, carta, dia)} />)}</ul>
+      {eventos.length ? <ul className="crono">{eventos.map(e => <Acontecimento key={e.chave} data={e.data} quando={mes(e.data)} {...partes(e, u, carta, dia)} />)}</ul>
         : <p className="suave cima-4">Ainda não há nada aqui.</p>}
     </section>
   )

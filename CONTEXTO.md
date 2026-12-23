@@ -32,8 +32,8 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - **Fração** (`/fracao/[id]`): tudo sobre essa fração. "A fazer" é uma lista curta (aumento em curso, coeficiente em falta, tarefas e queixas) e cada linha abre a sua página: `/fracao/[id]/aumento`, com os três passos (coeficiente, carta, pagamento), ou `/fracao/[id]/tarefa/[oid]`. Um só botão, "Criar nova", para tarefas, queixas, obras e rendas. Depois vem o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
 - **Coeficiente e cartas** (`/aumentos?ano=`): tab do menu. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
 - **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
-- **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
-- **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos.
+- **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP. Linha do tempo como a da fração (`acontecimento.tsx`), da mais recente para a mais antiga; "Nova despesa" e "Total por andar" estão recolhidos.
+- **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos. Também em linha do tempo, pela data limite; "Novo imposto" e "Prazos habituais" estão recolhidos.
 - **Definições** (`/definicoes`): dados do senhorio e cópia de segurança. O link está ao lado de "Sair".
 
 Cada informação e cada ação tem um só sítio, e o que é de uma fração está na página dela: não repetir totais nem formulários noutras páginas.
@@ -78,7 +78,7 @@ No desenho do Prédio, uma fração ocupada, sem nada por fazer e sem saída mar
 **Estilo** (`app/globals.css`)
 - Minimalismo funcional: azul é "podes clicar"; verde, amarelo e vermelho são só para estados; o resto é neutro.
 - Usar sempre os tokens do topo do ficheiro (cores, letra `--t-*`, espaço `--e1` a `--e8`). As cores `--predio-*` são só para o desenho.
-- As cores `--tipo-*` dizem o tipo de acontecimento e são só para os pontos do histórico da fração.
+- As cores `--tipo-*` dizem o tipo de acontecimento e são só para os pontos das linhas do tempo (fração e despesas). Nos impostos, o ponto tem a cor do estado.
 - Só os formulários têm fundo cinza. As cartas (`.folha`) imitam o Word e não seguem os tokens.
 
 **Despesas**

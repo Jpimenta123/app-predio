@@ -54,6 +54,8 @@ export function noAno(iso: string, ano: number) {
   return new Date(Date.UTC(ano, m - 1, d)).toISOString().slice(0, 10)
 }
 
+/** "10 mar", para listas em que o ano já se sabe. */
+export const diaCurto = (d: string) => `${Number(d.slice(8, 10))} ${MESES[Number(d.slice(5, 7)) - 1].slice(0, 3)}`
 export const dataCurta = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '—')
 
 export function dataExtenso(iso: string) {

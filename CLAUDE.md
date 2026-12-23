@@ -25,6 +25,7 @@ Foram pedidas depois de ver a app a funcionar. Não voltar atrás sem perguntar.
 - **"A fazer"** é uma lista de linhas curtas, com títulos pequenos. Carregar numa linha abre a página dessa tarefa; os passos e os formulários ficam lá e não na lista. O aumento da renda é um afazer como os outros.
 - **"Criar nova"** é o único botão para acrescentar, logo abaixo do título "A fazer". Só depois se escolhe: tarefa, queixa, obra ou despesa, ou renda.
 - **Histórico:** uma linha do tempo vertical e compacta, sem filtros, sempre com tudo. Cada acontecimento é um título breve que abre para mostrar os detalhes e os botões.
+- **Despesas e Impostos:** a mesma linha do tempo compacta. Os formulários para acrescentar ficam recolhidos num botão.
 
 ## Testar sem tocar nos dados
 

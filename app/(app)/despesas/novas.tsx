@@ -11,6 +11,7 @@ const chave = (r: { data: string; descricao: string; valor: number }) => `${r.da
 
 export function Novas({ lugares, marcas, chaves, dia }: { lugares: string[]; marcas: string[]; chaves: string[]; dia: string }) {
   const router = useRouter()
+  const caixa = useRef<HTMLDetailsElement>(null)
   const escolher = useRef<HTMLInputElement>(null)
   const [linhas, setLinhas] = useState<Rascunho[]>([])
   const [recusados, setRecusados] = useState<string[]>([])
@@ -29,7 +30,7 @@ export function Novas({ lugares, marcas, chaves, dia }: { lugares: string[]; mar
       const novas = r.linhas.map(l => {
         const c = chave({ ...l, valor: lerValor(l.valor) }), repetida = l.anexo ? vistasM.has(l.anexo.marca) : vistasC.has(c)
         if (l.anexo) vistasM.add(l.anexo.marca); else vistasC.add(c)
-        return repetida ? { ...l, incluir: false, aviso: 'Repetida: já está na tabela ou nesta lista.' } : l
+        return repetida ? { ...l, incluir: false, aviso: 'Repetida: já está nas despesas ou nesta lista.' } : l
       })
       setLinhas(ls => [...ls, ...novas]); setRecusados(r.recusados)
     } finally { setEstado('') }
@@ -65,9 +66,9 @@ export function Novas({ lugares, marcas, chaves, dia }: { lugares: string[]; mar
 
   const n = Object.values(guardadas).reduce((a, b) => a + b, 0)
   return (
-    <div className={`cartao largar ${arrasta ? 'arrasta' : ''}`} onDragOver={e => { e.preventDefault(); setArrasta(true) }} onDragLeave={() => setArrasta(false)}
-      onDrop={e => { e.preventDefault(); setArrasta(false); ler([...e.dataTransfer.files]) }}>
-      <h2>Nova despesa</h2>
+    <details ref={caixa} className={`abre largo ${arrasta ? 'arrasta' : ''}`} onDragOver={e => { e.preventDefault(); setArrasta(true) }} onDragLeave={() => setArrasta(false)}
+      onDrop={e => { e.preventDefault(); setArrasta(false); caixa.current!.open = true; ler([...e.dataTransfer.files]) }}>
+      <summary>Nova despesa</summary>
       <p className="suave">Escolhe ou arrasta para aqui faturas em PDF, fotografias, um Excel ou um ZIP com tudo. O site lê a data e o valor, e tu confirmas antes de guardar.</p>
       <div className="acoes">
         <button type="button" disabled={!!estado} onClick={() => escolher.current!.click()}>Escolher ficheiros ou ZIP</button>
@@ -97,6 +98,6 @@ export function Novas({ lugares, marcas, chaves, dia }: { lugares: string[]; mar
           </li>))}</ul>
         <button type="button" disabled={!!estado || !escolhidas.length} onClick={guardar}>{escolhidas.length === 1 ? 'Guardar despesa' : `Guardar ${escolhidas.length} despesas`}</button>
       </>}
-    </div>
+    </details>
   )
 }

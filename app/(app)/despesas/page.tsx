@@ -4,7 +4,8 @@ import { Formulario } from '@/app/formulario'
 import { lerDespesas, lerImpostos, lerUnidades } from '@/lib/bd'
 import { MAX_ANEXO, PREDIO } from '@/lib/despesas'
 import { lugar } from '@/lib/planta'
-import { dataCurta, euros, hoje } from '@/lib/rendas'
+import { dataCurta, diaCurto, euros, hoje } from '@/lib/rendas'
+import { Acontecimento } from '../acontecimento'
 import { anosDasContas, CabecalhoContas } from '../contas/cabecalho'
 import { Novas } from './novas'
 
@@ -23,39 +24,32 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
     <>
       <CabecalhoContas seccao="/despesas" ano={ano} anos={anos} valor={a => `€ ${euros(soma(doAno(a)))}`} />
 
-      <Novas lugares={lugares} dia={dia} marcas={todas.flatMap(d => d.anexo ?? [])} chaves={todas.map(d => `${d.data}|${d.valor}|${d.descricao.toLowerCase()}`)} />
+      <section className="parte"><h2>Despesas de {ano}</h2>
+        <Novas lugares={lugares} dia={dia} marcas={todas.flatMap(d => d.anexo ?? [])} chaves={todas.map(d => `${d.data}|${d.valor}|${d.descricao.toLowerCase()}`)} />
+        {linhas.length ? <ul className="crono">{linhas.map(d => (
+          <Acontecimento key={d.id} id={`d${d.id}`} data={d.data} quando={diaCurto(d.data)} ponto="obras" titulo={d.descricao}
+            lado={<><span>{d.onde}</span><b>€ {euros(d.valor)}</b></>}
+            detalhes={<>{dataCurta(d.data)}, {d.onde}. {d.ficheiro ? 'Com anexo.' : 'Sem anexo.'}</>}
+            botoes={<>{d.ficheiro && <a className="botao sec mini" href={`/api/anexo/${d.anexo}`} target="_blank" rel="noopener">Ver anexo</a>}
+              <Link className="botao sec mini" scroll={false} href={`/despesas?ano=${ano}&editar=${d.id}`}>Editar</Link>
+              <Formulario acao={apagarDespesa} botao="Apagar" classe="mau" mini confirmar={`Apagar "${d.descricao}", de € ${euros(d.valor)}? O anexo também é apagado e não dá para desfazer.`}><input type="hidden" name="id" value={d.id} /></Formulario></>}
+            edicao={String(d.id) === editar && <>
+              <Formulario acao={editarDespesa} botao="Guardar alterações">
+                <input type="hidden" name="id" value={d.id} />
+                <div className="grelha">
+                  <label>Data<input type="date" name="data" defaultValue={d.data} required /></label>
+                  <label>Descrição<input name="descricao" defaultValue={d.descricao} maxLength={200} required /></label>
+                  <label>Andar<select name="onde" defaultValue={d.onde}>{[...new Set([...lugares, d.onde])].map(x => <option key={x}>{x}</option>)}</select></label>
+                  <label>Valor (€)<input name="valor" inputMode="decimal" defaultValue={euros(d.valor)} required /></label>
+                  <label className="larga">{d.ficheiro ? `Trocar o anexo (${d.ficheiro})` : 'Anexo'}: PDF, JPG ou PNG até {MAX_ANEXO / 1024 / 1024} MB<input type="file" name="anexo" accept=".pdf,.jpg,.jpeg,.png" /></label>
+                </div>
+              </Formulario>
+              <p className="cima-3"><Link scroll={false} href={`/despesas?ano=${ano}`}>Cancelar</Link></p></>} />))}</ul>
+          : <p className="suave cima-4">Ainda não há despesas em {ano}.</p>}
+      </section>
 
-      {linhas.length ? <div className="cartao rolar"><table>
-        <thead><tr><th>Data</th><th>Descrição</th><th>Andar</th><th className="n">Valor</th><th>Anexo</th><th /></tr></thead>
-        <tbody>{linhas.map(d => String(d.id) === editar ? (
-          <tr key={d.id} id={`d${d.id}`}><td colSpan={6} className="bloco">
-            <Formulario acao={editarDespesa} botao="Guardar alterações">
-              <input type="hidden" name="id" value={d.id} />
-              <div className="grelha">
-                <label>Data<input type="date" name="data" defaultValue={d.data} required /></label>
-                <label>Descrição<input name="descricao" defaultValue={d.descricao} maxLength={200} required /></label>
-                <label>Andar<select name="onde" defaultValue={d.onde}>{[...new Set([...lugares, d.onde])].map(x => <option key={x}>{x}</option>)}</select></label>
-                <label>Valor (€)<input name="valor" inputMode="decimal" defaultValue={euros(d.valor)} required /></label>
-                <label className="larga">{d.ficheiro ? `Trocar o anexo (${d.ficheiro})` : 'Anexo'}: PDF, JPG ou PNG até {MAX_ANEXO / 1024 / 1024} MB<input type="file" name="anexo" accept=".pdf,.jpg,.jpeg,.png" /></label>
-              </div>
-            </Formulario>
-            <p className="cima-3"><Link href={`/despesas?ano=${ano}`}>Cancelar</Link></p>
-          </td></tr>
-        ) : (
-          <tr key={d.id}>
-            <td data-t="Data">{dataCurta(d.data)}</td>
-            <td className="titulo">{d.descricao}</td>
-            <td data-t="Andar">{d.onde}</td>
-            <td className="n" data-t="Valor"><b>{euros(d.valor)}</b></td>
-            <td data-t="Anexo">{d.ficheiro ? <a href={`/api/anexo/${d.anexo}`} target="_blank" rel="noopener">Ver anexo</a> : '—'}</td>
-            <td className="bloco"><div className="acoes"><Link className="botao sec mini" scroll={false} href={`/despesas?ano=${ano}&editar=${d.id}`}>Editar</Link>
-              <Formulario acao={apagarDespesa} botao="Apagar" classe="mau" mini confirmar={`Apagar "${d.descricao}", de € ${euros(d.valor)}? O anexo também é apagado e não dá para desfazer.`}><input type="hidden" name="id" value={d.id} /></Formulario></div></td>
-          </tr>))}</tbody>
-        <tfoot><tr><td colSpan={3}>Total de {ano}</td><td className="n" data-t={`Total de ${ano}`}>{euros(soma(linhas))}</td><td /><td /></tr></tfoot>
-      </table></div> : <div className="cartao"><p className="suave cima-0">Ainda não há despesas em {ano}.</p></div>}
-
-      {porAndar.length > 1 && <div className="cartao"><h2>Total por andar em {ano}</h2>
-        <dl className="porandar">{porAndar.map(x => <div key={x.onde}><dt>{x.onde}</dt><dd>€ {euros(x.total)}</dd></div>)}</dl></div>}
+      {porAndar.length > 1 && <details className="dobra"><summary>Total por andar em {ano}</summary>
+        <dl className="porandar">{porAndar.map(x => <div key={x.onde}><dt>{x.onde}</dt><dd>€ {euros(x.total)}</dd></div>)}</dl></details>}
     </>
   )
 }

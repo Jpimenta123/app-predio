@@ -48,8 +48,7 @@ export function NovoImposto({ ano }: { ano: number }) {
   }
 
   return (
-    <form className="cartao" onSubmit={guardar}>
-      <h2>Novo imposto</h2>
+    <details className="abre largo"><summary>Novo imposto</summary><form onSubmit={guardar}>
       <div className="grelha">
         <label>Imposto<select value={c.tipo} onChange={e => muda({ tipo: e.target.value, respeita: String(anoDoImposto(e.target.value, ano)), prazo: prazoHabitual(e.target.value, ano), pago: '' })}>{TIPOS_IMPOSTO.map(t => <option key={t}>{t}</option>)}</select></label>
         <label>Relativo ao ano<input inputMode="numeric" value={c.respeita} onChange={e => muda({ respeita: e.target.value })} required /></label>
@@ -70,6 +69,6 @@ export function NovoImposto({ ano }: { ano: number }) {
         {aviso.erro && <div className="caixa er cima-4">{aviso.erro}</div>}
         {aviso.ok && <div className="caixa ok cima-4">{aviso.ok} {aviso.ano && aviso.ano !== String(ano) && <Link href={`/impostos?ano=${aviso.ano}`}>Ver {aviso.ano}</Link>}</div>}
       </div>
-    </form>
+    </form></details>
   )
 }
