@@ -29,7 +29,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 ## Páginas
 
 - **Prédio** (`/`): "A tratar" (cada aviso abre o sítio onde se resolve), totais, coeficiente do ano e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
-- **Fração** (`/fracao/[id]`): tudo sobre essa fração. O aumento em curso em três passos (coeficiente, carta, pagamento), tarefas e queixas por resolver, e o histórico (`?ver=rendas|obras|queixas`) com todos os inquilinos. No fundo, contrato, notas e novo inquilino.
+- **Fração** (`/fracao/[id]`): tudo sobre essa fração. O aumento em curso em três passos (coeficiente, carta, pagamento), tarefas e queixas por resolver, e o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
 - **Coeficiente e várias cartas** (`/aumentos?ano=`): abre-se a partir do Prédio. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
 - **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
@@ -78,6 +78,7 @@ No Prédio (desenho e lista), uma fração ocupada, sem avisos e sem saída marc
 **Estilo** (`app/globals.css`)
 - Minimalismo funcional: azul é "podes clicar"; verde, amarelo e vermelho são só para estados; o resto é neutro.
 - Usar sempre os tokens do topo do ficheiro (cores, letra `--t-*`, espaço `--e1` a `--e8`). As cores `--predio-*` são só para o desenho.
+- As cores `--tipo-*` dizem o tipo de acontecimento e são só para os pontos do histórico da fração.
 - Só os formulários têm fundo cinza. As cartas (`.folha`) imitam o Word e não seguem os tokens.
 
 **Despesas**
@@ -105,7 +106,7 @@ No Prédio (desenho e lista), uma fração ocupada, sem avisos e sem saída marc
 
 ```
 npm run dev         # http://localhost:3000, com dados em dados/bd
-npm test            # 25 testes
+npm test            # 26 testes
 npm run typecheck
 npm run build
 ```
