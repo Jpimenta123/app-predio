@@ -18,7 +18,7 @@ O `CONTEXTO.md` (acima) explica o que a app faz, as páginas, os ficheiros e as 
 
 Foram pedidas depois de ver a app a funcionar. Não voltar atrás sem perguntar.
 
-- **Cada coisa num só sítio.** O menu tem só Prédio e Contas; Definições está ao lado de "Sair".
+- **Cada coisa num só sítio.** O menu tem Prédio, Coeficiente e cartas, e Contas; Definições está ao lado de "Sair".
 - **Prédio:** só o desenho, sem modo lista. "A tratar" mostra apenas o que é do prédio todo (impostos e coeficiente). O que é de um apartamento vê-se na etiqueta dele e na sua página. Nos totais ficam só as rendas por mês e as frações vagas.
 - **"Tudo em ordem"** só aparece quando não há mesmo nada por fazer no apartamento, nem sequer sem pressa.
 - **Apartamento:** primeiro "A fazer", depois o histórico, cada um no seu cartão, e no fundo os dados do contrato, as notas e o novo inquilino.

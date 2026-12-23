@@ -28,9 +28,9 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ## Páginas
 
-- **Prédio** (`/`): "A tratar" (só o que é do prédio todo: impostos e coeficiente; o de cada fração está na etiqueta e na página dela), totais, coeficiente do ano e o desenho do prédio com as frações. O endereço antigo `/rendas` vem para aqui.
+- **Prédio** (`/`): "A tratar" (só o que é do prédio todo: impostos e coeficiente; o de cada fração está na etiqueta e na página dela), totais e o desenho do prédio com as frações. O endereço antigo `/rendas` vem para aqui.
 - **Fração** (`/fracao/[id]`): tudo sobre essa fração. "A fazer" é uma lista curta (aumento em curso, coeficiente em falta, tarefas e queixas) e cada linha abre a sua página: `/fracao/[id]/aumento`, com os três passos (coeficiente, carta, pagamento), ou `/fracao/[id]/tarefa/[oid]`. Um só botão, "Criar nova", para tarefas, queixas, obras e rendas. Depois vem o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
-- **Coeficiente e várias cartas** (`/aumentos?ano=`): abre-se a partir do Prédio. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
+- **Coeficiente e cartas** (`/aumentos?ano=`): tab do menu. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
 - **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
 - **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos.

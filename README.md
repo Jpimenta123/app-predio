@@ -21,7 +21,7 @@ As tabelas são criadas sozinhas na primeira visita.
 
 ## Todos os anos
 
-1. Em outubro, no Prédio, carregar em "Coeficiente e várias cartas" e procurar o coeficiente do ano seguinte.
+1. Em outubro, abrir a tab "Coeficiente e cartas" e procurar o coeficiente do ano seguinte.
 2. Confirmar os dados do Diário da República e guardar.
 3. Descarregar as cartas, assinar e enviar registadas com aviso de receção.
 4. Marcar as cartas como enviadas, com a data verdadeira. Pode ser aí, várias de uma vez, ou na página de cada fração.

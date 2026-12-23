@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { lerImpostos } from '@/lib/bd'
 import { situacaoImposto, type Imposto } from '@/lib/impostos'
 import { lugar } from '@/lib/planta'
-import { anoDosAumentos, COR, coefTexto, dataCurta, euros, percentagem, type Coeficiente } from '@/lib/rendas'
+import { anoDosAumentos, COR, dataCurta, euros, type Coeficiente } from '@/lib/rendas'
 import { lerResumo, type Linha } from '@/lib/resumo'
 
 function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
@@ -81,8 +81,6 @@ export default async function Predio() {
           <div><span className="suave">Frações vagas</span><strong>{vagas} de {linhas.length}</strong></div>
         </div>
       </div>
-      <div className="coeficiente"><span>Coeficiente de {ano}: <b>{k ? `${coefTexto(k.valor)} (${percentagem(k.valor)})` : 'por preencher'}</b></span>
-        <Link className="botao sec mini" href={`/aumentos?ano=${ano}`}>Coeficiente e várias cartas</Link></div>
       <Desenho linhas={linhas} />
     </>
   )

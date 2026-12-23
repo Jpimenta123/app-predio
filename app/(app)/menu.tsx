@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const PAGINAS = [
-  { para: '/', nome: 'Prédio', tambem: ['/fracao', '/aumentos', '/cartas'] },
+  { para: '/', nome: 'Prédio', tambem: ['/fracao'] },
+  { para: '/aumentos', nome: 'Coeficiente e cartas', tambem: ['/cartas'] },
   { para: '/contas', nome: 'Contas', tambem: ['/despesas', '/impostos'] },
 ]
 

@@ -16,7 +16,6 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <p><Link href="/">← Prédio</Link></p>
       <div className="cab"><h1>Coeficiente e cartas de {ano}</h1>
         <Ano ano={ano} atual={atual} rotulo="Mudar de ano" /></div>
 
