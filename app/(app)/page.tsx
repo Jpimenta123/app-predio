@@ -1,6 +1,4 @@
 import Link from 'next/link'
-import { Lista } from './lista'
-import { Troca } from './troca'
 import { lerImpostos } from '@/lib/bd'
 import { situacaoImposto, type Imposto } from '@/lib/impostos'
 import { lugar } from '@/lib/planta'
@@ -27,20 +25,15 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
   )
 }
 
-/** O que há para fazer, com o mais urgente primeiro e, dentro da mesma cor, o prazo mais próximo. Cada aviso abre a linha onde se resolve. */
-function avisos(linhas: Linha[], impostos: Imposto[], ano: number, k: Coeficiente | undefined, dia: string) {
+/** O que há para fazer que é do prédio todo, com o mais urgente primeiro e, dentro da mesma cor, o prazo mais próximo. Cada aviso abre a linha onde se resolve. */
+function avisos(impostos: Imposto[], ano: number, k: Coeficiente | undefined, dia: string) {
   const ordem = ['vermelho', 'amarelo', '']
   const passou = (cor: string, texto: string) => (cor === 'vermelho' ? `${texto} ` : '')
   return [
-    ...linhas.flatMap(l => (!l.prox || !l.sit.texto ? [] : [{ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: `/fracao/${l.u.id}#aumento`,
-      ...(l.prox.tipo === 'previsto'
-        ? { ate: l.prox.limite, texto: `${passou(l.sit.cor, 'O prazo habitual passou.')}Enviar carta: tem de chegar até ${dataCurta(l.prox.limite)}` }
-        : { ate: l.prox.inicio, texto: l.sit.cor ? `${passou(l.sit.cor, 'Pagamento em atraso.')}Já paga a nova renda de € ${euros(l.prox.valor)}?` : `Confirmar se paga € ${euros(l.prox.valor)} a partir de ${dataCurta(l.prox.inicio)}` }) }])),
     ...impostos.map(i => ({ i, cor: situacaoImposto(i, dia).cor })).filter(x => x.cor === 'amarelo' || x.cor === 'vermelho').map(({ i, cor }) => ({
       chave: `i${i.id}`, cor, ate: i.prazo, nome: i.tipo === 'Outro' && i.descricao ? i.descricao : `${i.tipo} de ${i.ano}`, para: `/impostos?ano=${i.prazo.slice(0, 4)}&i=${i.id}#i${i.id}`,
       texto: `${passou(cor, 'O prazo passou.')}€ ${euros(i.valor)} até ${dataCurta(i.prazo)}` })),
     ...(k ? [] : [{ chave: 'k', cor: 'amarelo', ate: '', nome: `Coeficiente de ${ano}`, para: `/aumentos?ano=${ano}`, texto: 'Falta para calcular os aumentos e fazer as cartas' }]),
-    ...linhas.flatMap(l => l.abertas.map(o => ({ chave: `o${o.id}`, cor: '', ate: '', nome: l.u.nome, para: `/fracao/${l.u.id}#a-fazer`, texto: `${o.tipo}: ${o.texto}` }))),
   ].sort((a, b) => ordem.indexOf(a.cor) - ordem.indexOf(b.cor) || a.ate.localeCompare(b.ate))
 }
 
@@ -67,34 +60,30 @@ function Desenho({ linhas }: { linhas: Linha[] }) {
   )
 }
 
-export default async function Predio({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
-  const [{ ver }, { dia, linhas, ks, total, futuro, vagas }, impostos] = await Promise.all([searchParams, lerResumo(), lerImpostos()])
+export default async function Predio() {
+  const [{ dia, linhas, ks, total, vagas }, impostos] = await Promise.all([lerResumo(), lerImpostos()])
   if (!linhas.length) return (
     <div className="cartao"><h2>Ainda não há dados</h2>
       <p>Vai a <Link href="/definicoes">Definições</Link> e carrega o ficheiro com os dados do prédio.</p></div>
   )
   const ano = anoDosAumentos(dia), k = ks.find(x => x.ano === ano)
-  const tratar = avisos(linhas, impostos, ano, k, dia), lista = ver === 'lista'
+  const tratar = avisos(impostos, ano, k, dia)
 
   return (
     <>
       <h1 className="so-leitor">O prédio</h1>
-      <section className="tratar"><h2>A tratar</h2>
-        {tratar.length ? <ul>{tratar.map(t => (
-          <li key={t.chave} className={t.cor}><Link href={t.para}><b>{t.nome}</b><span>{t.texto}</span></Link></li>))}</ul>
-          : <p><span className="et ok">Tudo em ordem</span> <span className="suave">Não há nada para tratar.</span></p>}
-      </section>
+      {tratar.length > 0 && <section className="tratar"><h2>A tratar</h2>
+        <ul>{tratar.map(t => (
+          <li key={t.chave} className={t.cor}><Link href={t.para}><b>{t.nome}</b><span>{t.texto}</span></Link></li>))}</ul></section>}
       <div className="barra">
         <div className="totais">
           <div><span className="suave">Rendas por mês</span><strong>€ {euros(total)}</strong></div>
-          {futuro !== total && <div><span className="suave">Depois dos próximos aumentos</span><strong>€ {euros(futuro)}</strong></div>}
           <div><span className="suave">Frações vagas</span><strong>{vagas} de {linhas.length}</strong></div>
         </div>
-        <Troca nome="Ver as frações em" vistas={[{ nome: 'Desenho', para: '/', ativa: !lista }, { nome: 'Lista', para: '/?ver=lista', ativa: lista }]} />
       </div>
       <div className="coeficiente"><span>Coeficiente de {ano}: <b>{k ? `${coefTexto(k.valor)} (${percentagem(k.valor)})` : 'por preencher'}</b></span>
         <Link className="botao sec mini" href={`/aumentos?ano=${ano}`}>Coeficiente e várias cartas</Link></div>
-      {lista ? <Lista linhas={linhas} /> : <Desenho linhas={linhas} />}
+      <Desenho linhas={linhas} />
     </>
   )
 }

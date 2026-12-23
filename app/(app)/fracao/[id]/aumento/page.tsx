@@ -1,30 +1,35 @@
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { apagarRenda, marcarEnviada } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { faltaNaCarta } from '@/lib/carta'
-import { anoDosAumentos, COR, coefTexto, dataCurta, euros, percentagem, porConfirmar, type Coeficiente } from '@/lib/rendas'
-import type { Linha } from '@/lib/resumo'
-import { ComecouAPagar } from '../../pagamento'
+import { anoDosAumentos, COR, coefTexto, dataCurta, euros, percentagem, porConfirmar } from '@/lib/rendas'
+import { lerResumo } from '@/lib/resumo'
+import { ComecouAPagar } from '../../../pagamento'
 
 function Passo({ n, nome, estado, children }: { n: number; nome: string; estado: 'feito' | 'agora' | 'depois'; children?: React.ReactNode }) {
   return <li className={estado}><b><span className="so-leitor">{estado === 'feito' ? 'Feito: ' : ''}</span>{n}. {nome}</b><div>{children}</div></li>
 }
 
 /** O aumento em curso, do coeficiente ao pagamento. Só mostra a ação do passo em que se está. */
-export function Aumento({ l, ks, dia }: { l: Linha; ks: Coeficiente[]; dia: string }) {
+export default async function Aumento({ params }: { params: Promise<{ id: string }> }) {
+  const [{ id }, { linhas, ks, dia }] = await Promise.all([params, lerResumo()])
+  const l = linhas.find(x => String(x.u.id) === id)
+  if (!l) notFound()
   const { u, c, prox: a, sit, motivo } = l
-  if (!c) return null
-  if (!a) return (
-    <div className="aumento" id="aumento"><h3>Próximo aumento</h3>
-      <p className="suave">{motivo}. {motivo.startsWith('Falta o coeficiente') && <Link href={`/aumentos?ano=${motivo.match(/\d{4}/)?.[0] ?? anoDosAumentos(dia)}`}>Preencher coeficiente</Link>}</p></div>
+  const voltar = <p><Link href={`/fracao/${u.id}`}>← {u.nome}</Link></p>
+  if (!c || !a) return (
+    <>{voltar}<div className="cab"><h1>Próximo aumento</h1></div>
+      <p className="suave">{c ? motivo : 'Esta fração está vaga'}. {motivo.startsWith('Falta o coeficiente') && <Link href={`/aumentos?ano=${motivo.match(/\d{4}/)?.[0] ?? anoDosAumentos(dia)}`}>Preencher coeficiente</Link>}</p></>
   )
   const ano = Number(a.inicio.slice(0, 4)), k = ks.find(x => x.ano === ano), falta = faltaNaCarta(u, c, k), r = a.renda
   const etiqueta = sit.texto && <span className={`et ${COR[sit.cor]}`}>{sit.texto}</span>
   const carta = `/cartas?ano=${ano}&c=${c.id}&de=${u.id}`
 
   return (
-    <div className="aumento" id="aumento">
-      <h3>Aumento de {ano} {etiqueta}</h3>
+    <>
+      {voltar}
+      <div className="cab"><div><h1>Aumento de {ano}</h1><span className="suave">{c.inquilino}</span></div>{etiqueta}</div>
       <p className="mudanca">€ {euros(a.base.valor)} <span aria-label="passa a">→</span> <b>€ {euros(a.valor)}</b> <span className="suave">a partir de {dataCurta(a.inicio)}</span></p>
       <ol className="passos">
         <Passo n={1} nome="Coeficiente" estado="feito">{coefTexto(a.coeficiente)} ({percentagem(a.coeficiente)})</Passo>
@@ -55,6 +60,6 @@ export function Aumento({ l, ks, dia }: { l: Linha; ks: Coeficiente[]; dia: stri
               : <span className="suave">Conta a partir de {dataCurta(r.inicio)}.</span>}
         </Passo>
       </ol>
-    </div>
+    </>
   )
 }

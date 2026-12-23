@@ -3,13 +3,10 @@ import { apagarDespesa, apagarOcorrencia, apagarRenda, resolverOcorrencia } from
 import { Formulario } from '@/app/formulario'
 import { TextoEditavel } from '@/app/texto'
 import { faltaNaCarta } from '@/lib/carta'
-import type { Evento } from '@/lib/historico'
+import { curto, type Evento } from '@/lib/historico'
 import { aplicar, coefTexto, dataCurta, euros, MESES, mesAno, porConfirmar, type Coeficiente, type Contrato, type Renda, type Unidade } from '@/lib/rendas'
 
 const mes = (d: string) => `${MESES[Number(d.slice(5, 7)) - 1].slice(0, 3)} ${d.slice(0, 4)}`
-/** Um título breve. O texto inteiro fica nos detalhes. */
-const curto = (t: string) => { const linha = t.split('\n')[0]; return linha.length > 60 ? `${linha.slice(0, 60).trimEnd()}…` : linha }
-
 type Partes = { ponto: string; titulo: string; lado?: React.ReactNode; detalhes: React.ReactNode; botoes?: React.ReactNode }
 
 /** O que cada acontecimento mostra: uma linha curta e, ao abrir, os detalhes e os botões. */

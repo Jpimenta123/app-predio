@@ -42,7 +42,7 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
           <tbody>{pintadas.map(({ u, c, a, falta, sit }) => (
             <tr key={c.id} className={sit.cor}>
               <td>{a.tipo === 'previsto' && !falta.length && <input form="cartas" type="checkbox" name="c" value={c.id} aria-label={`Escolher ${u.nome}`} defaultChecked={a.limite >= dia && a.limite <= somarDias(dia, 45)} />}</td>
-              <td className="titulo"><Link href={`/fracao/${u.id}#aumento`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
+              <td className="titulo"><Link href={`/fracao/${u.id}/aumento`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
               {a.tipo === 'nao' ? <td colSpan={5} className="suave bloco">{a.motivo}</td> : <>
                 <td className="n" data-t="Renda atual">{euros(a.base.valor)}</td>
                 <td className="n" data-t="Nova renda"><b>{euros(a.valor)}</b></td>

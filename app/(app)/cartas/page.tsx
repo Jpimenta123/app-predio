@@ -9,7 +9,7 @@ export default async function Cartas({ searchParams }: { searchParams: Promise<R
   return (
     <>
       <div className="so-ecra">
-        <p>{de > 0 ? <Link href={`/fracao/${de}#aumento`}>← Voltar à fração</Link> : <Link href={`/aumentos?ano=${Number(p.get('ano')) || ''}`}>← Várias cartas</Link>}</p>
+        <p>{de > 0 ? <Link href={`/fracao/${de}/aumento`}>← Voltar ao aumento</Link> : <Link href={`/aumentos?ano=${Number(p.get('ano')) || ''}`}>← Várias cartas</Link>}</p>
         <div className="cab"><h1>{cartas.length === 1 ? '1 carta' : `${cartas.length} cartas`}</h1>
           {cartas.length > 0 && <div className="acoes"><a className="botao" href={`/api/carta?${p}`}>Descarregar em Word</a><Imprimir /></div>}</div>
         {!cartas.length && <div className="caixa">Não escolheste nenhuma fração.</div>}

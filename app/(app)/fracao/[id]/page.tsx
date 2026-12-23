@@ -98,7 +98,7 @@ export default async function Fracao({ params, searchParams }: Props) {
       {guardado && <div className="caixa ok" role="status">Alterações guardadas.</div>}
       {!c && <div className="caixa">Esta fração está vaga.</div>}
 
-      <AFazer l={linha} ks={ks} total={eventos.length} dia={dia} />
+      <AFazer l={linha} total={eventos.length} dia={dia} />
       <Historico u={u} c={linha.c} ks={ks} eventos={eventos} dia={dia} />
 
       {futuro && <section className="parte"><h2>Entra a {dataCurta(futuro.inicio)}: {futuro.inquilino}</h2>
@@ -111,6 +111,7 @@ export default async function Fracao({ params, searchParams }: Props) {
           <Dado nome="Início do contrato">{c.inicio && dataCurta(c.inicio)}</Dado>
           <Dado nome="Renegociação">{c.renegociacao && dataCurta(c.renegociacao)}</Dado>
           {c.fim && <Dado nome="Fim do contrato">{dataCurta(c.fim)}</Dado>}
+          <Dado nome="Próximo aumento">{linha.prox ? <Link href={`/fracao/${u.id}/aumento`}>€ {euros(linha.prox.valor)} a partir de {dataCurta(linha.prox.inicio)}</Link> : linha.motivo}</Dado>
           <Dado nome="Morada para a carta"><TextoEditavel campo="morada" id={c.id} valor={c.morada} nome="Morada para a carta" vazio="Acrescentar morada" /></Dado>
           <div className="larga"><dt>Observações</dt><dd><TextoEditavel campo="observacoes" id={c.id} valor={c.notas} nome="Observações" vazio="Acrescentar observações" /></dd></div>
         </dl></details>}

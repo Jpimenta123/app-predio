@@ -5,9 +5,9 @@ const config: NextConfig = {
   // Anexos das despesas até 4 MB; o Vercel não aceita pedidos maiores do que 4,5 MB.
   experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   turbopack: { root: import.meta.dirname },
-  // A página Rendas passou a ser a Lista do Prédio.
+  // A página Rendas deixou de existir: as rendas estão no Prédio.
   async redirects() {
-    return [{ source: '/rendas', destination: '/?ver=lista', permanent: false }]
+    return [{ source: '/rendas', destination: '/', permanent: false }]
   },
   async headers() {
     return [{

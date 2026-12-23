@@ -127,13 +127,14 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 /* Página de uma fração */
 .valor { font: 700 var(--t-valor) var(--familia); letter-spacing: -.02em; margin-right: var(--e3) }
 .parte { margin-bottom: var(--e7); scroll-margin-top: var(--e5) } .mudanca { font: 400 var(--t-destaque) var(--familia) }
-.aumento { scroll-margin-top: var(--e5) } #a-fazer > .acoes { margin-bottom: var(--e5) } .aumento h3 { font: 600 var(--t-destaque) var(--familia); margin: 0 0 var(--e1) }
 .passos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha) }
 .passos li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--e2) var(--e4); padding: var(--e4) 0; border-bottom: 1px solid var(--linha) }
 .passos li > b { display: flex; gap: var(--e2); align-self: start } .passos li > b::before { content: ""; box-sizing: border-box; flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--contorno); border-radius: 50%; text-align: center; font-size: 13px; line-height: 16px }
 .passos .feito > b::before { content: "✓"; background: var(--ok-m); border-color: var(--ok-m); color: #fff } .passos .agora > b::before { border: 6px solid var(--acao) } .passos .depois > b { color: var(--suave); font-weight: 400 }
-.eventos { list-style: none; margin: 0 0 var(--e4); padding: 0 } .eventos li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--e1) var(--e4); align-items: start; padding: var(--e3) 0; border-bottom: 1px solid var(--linha) }
-.quando { color: var(--suave) }
+.fazer { list-style: none; margin: var(--e4) 0 0; padding: 0; border-top: 1px solid var(--linha) } .fazer li { border-bottom: 1px solid var(--linha) }
+.fazer a { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); position: relative; padding: var(--e3) 28px; text-decoration: none } .fazer a:hover { background: var(--cal) } .fazer .nome { font-weight: 600 } .fazer .suave { font: 400 var(--t-nota) var(--familia) }
+.fazer a::before { content: ""; position: absolute; left: 4px; top: 19px; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--contorno)) } .fazer a::after { content: "›"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 20px }
+.escolha { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5) } .escolha legend { padding: 0; font-weight: 600; margin-bottom: var(--e2) } .escolha label { display: flex; align-items: center; gap: var(--e2); font-weight: 400; min-height: 32px; white-space: nowrap } .escolha input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0 }
 /* Histórico: uma linha do tempo vertical. Cada acontecimento abre para mostrar os detalhes. */
 .ponto { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tipo-pessoa) } .ponto.rendas { background: var(--tipo-renda) } .ponto.obras { background: var(--tipo-obra) } .ponto.queixas { background: var(--tipo-queixa) }
 .crono { list-style: none; margin: var(--e4) 0; padding: 0 } .crono li { position: relative }
@@ -213,7 +214,7 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
   .rascunhos .desc { grid-column: 2 / -1; grid-row: 1 } .rascunhos li > label:nth-of-type(1) { grid-column: 2; grid-row: 2 } .rascunhos li > label:nth-of-type(4) { grid-column: 3; grid-row: 2 } .rascunhos li > label:nth-of-type(3) { grid-column: 2 / -1; grid-row: 3 }
 }
 @media (max-width: 560px) {
-  .passos li, .eventos li { grid-template-columns: minmax(0, 1fr) } .passos li > div { padding-left: 28px }
+  .passos li { grid-template-columns: minmax(0, 1fr) } .passos li > div { padding-left: 28px }
   .detalhes { padding-right: 0 }
   .cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar { padding: var(--e4) }
   .telhado { height: 30px } .piso { margin: 0 6px; padding: 30px 8px 10px; gap: 8px } .piso .num { left: 8px; top: 0; transform: none; border-radius: 0 0 var(--canto) var(--canto) }

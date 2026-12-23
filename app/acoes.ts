@@ -243,13 +243,17 @@ export async function guardarOcorrencia(_: Estado, f: FormData) {
   })
 }
 export async function resolverOcorrencia(_: Estado, f: FormData) {
-  return fazer(async () => {
+  const r = await fazer(async () => {
     await q('update ocorrencias set resolvida_em=$2 where id=$1', [id(f), f.has('reabrir') ? null : hoje()])
     return f.has('reabrir') ? 'Reaberta.' : 'Resolvida.'
   })
+  if (r?.ok && f.has('voltar') && !f.has('reabrir')) redirect(`/fracao/${id(f, 'voltar')}`)
+  return r
 }
 export async function apagarOcorrencia(_: Estado, f: FormData) {
-  return fazer(async () => { await q('delete from ocorrencias where id=$1', [id(f)]); return 'Apagada.' })
+  const r = await fazer(async () => { await q('delete from ocorrencias where id=$1', [id(f)]); return 'Apagada.' })
+  if (r?.ok && f.has('voltar')) redirect(`/fracao/${id(f, 'voltar')}`)
+  return r
 }
 
 /** Lê e confirma os campos de uma despesa, e o ficheiro, se houver. */

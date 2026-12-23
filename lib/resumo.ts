@@ -26,7 +26,6 @@ export async function lerResumo() {
   return {
     dia, linhas, ks, ocorrencias,
     total: linhas.reduce((s, l) => s + (l.atual?.valor ?? 0), 0),
-    futuro: linhas.reduce((s, l) => s + (l.prox?.valor ?? l.atual?.valor ?? 0), 0),
     vagas: linhas.filter(l => !l.c).length,
   }
 }

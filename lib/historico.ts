@@ -5,6 +5,9 @@ export const TIPOS_OCORRENCIA = ['Tarefa', 'Queixa']
 /** Uma tarefa ou uma queixa de uma fração. `onde` é o nome da fração. */
 export type Ocorrencia = { id: number; onde: string; tipo: string; texto: string; data: string; resolvida_em: string | null }
 
+/** Um título breve. O texto inteiro fica nos detalhes. */
+export const curto = (t: string) => { const linha = t.split('\n')[0]; return linha.length > 60 ? `${linha.slice(0, 60).trimEnd()}…` : linha }
+
 export type Evento = { chave: string; data: string } & (
   /** A entrada leva a renda inicial, quando começam no mesmo dia. */
   | { tipo: 'entrada'; c: Contrato; r?: Renda }
