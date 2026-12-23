@@ -75,10 +75,10 @@ export function Novas({ lugares, marcas, chaves, dia }: { lugares: string[]; mar
         <input ref={escolher} type="file" multiple accept={ACEITA} hidden aria-label="Ficheiros de despesas" onChange={e => { const fs = [...e.target.files!]; e.target.value = ''; ler(fs) }} />
       </div>
       <div aria-live="polite">
-        {estado && <p className="caixa ok" style={{ margin: '16px 0 0' }}>{estado}</p>}
-        {n > 0 && !estado && <p className="caixa ok" style={{ margin: '16px 0 0' }}>{n === 1 ? 'Despesa guardada em ' : `${n} despesas guardadas: `}
+        {estado && <p className="caixa ok cima-4">{estado}</p>}
+        {n > 0 && !estado && <p className="caixa ok cima-4">{n === 1 ? 'Despesa guardada em ' : `${n} despesas guardadas: `}
           {Object.entries(guardadas).map(([a, x], i) => <span key={a}>{i > 0 && ', '}<Link href={`/despesas?ano=${a}`}>{a}</Link>{n > 1 && ` (${x})`}</span>)}.</p>}
-        {recusados.length > 0 && <div className="caixa er" style={{ margin: '16px 0 0' }}>Não foram lidos:<ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>{recusados.map(r => <li key={r}>{r}</li>)}</ul></div>}
+        {recusados.length > 0 && <div className="caixa er cima-4">Não foram lidos:<ul className="recusados">{recusados.map(r => <li key={r}>{r}</li>)}</ul></div>}
       </div>
       {linhas.length > 0 && <>
         <ul className="rascunhos">{linhas.map(l => (

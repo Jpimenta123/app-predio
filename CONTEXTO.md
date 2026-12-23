@@ -70,6 +70,13 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 | Vermelho | Já não chega a tempo | A partir do dia 9 |
 | Verde | – | Pagamento confirmado |
 
+No Prédio e nas Rendas, uma fração ocupada, sem avisos e sem saída marcada leva moldura verde e "Tudo em ordem" (`emOrdem` em `lib/resumo.ts`). Não quer dizer que a renda do mês foi paga, porque o site não regista pagamentos mensais.
+
+**Estilo** (`app/globals.css`)
+- Minimalismo funcional: azul é "podes clicar"; verde, amarelo e vermelho são só para estados; o resto é neutro.
+- Usar sempre os tokens do topo do ficheiro (cores, letra `--t-*`, espaço `--e1` a `--e8`). As cores `--predio-*` são só para o desenho.
+- Só os formulários têm fundo cinza. As cartas (`.folha`) imitam o Word e não seguem os tokens.
+
 **Despesas**
 - Lê primeiro o código QR das faturas portuguesas (campos F = data, O = total) e só depois o texto. As notas de crédito ficam negativas.
 - Nada é gravado sem a pessoa confirmar a lista. As repetidas são detetadas pela marca (SHA-256) do ficheiro.

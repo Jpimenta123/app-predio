@@ -128,13 +128,13 @@ export default async function Fracao({ params, searchParams }: Props) {
             <Dado nome="Renegociação">{c.renegociacao && dataCurta(c.renegociacao)}</Dado>
             {c.fim && <Dado nome="Fim do contrato">{dataCurta(c.fim)}</Dado>}
             <Dado nome="Morada para a carta"><TextoEditavel campo="morada" id={c.id} valor={c.morada} nome="Morada para a carta" vazio="Acrescentar morada" /></Dado>
-            {prox?.renda && porConfirmar(prox.renda) && <div className="larga"><dt>Quando o inquilino pagar a nova renda, regista aqui o mês</dt><dd style={{ marginTop: 6 }}><ComecouAPagar r={prox.renda} /></dd></div>}
+            {prox?.renda && porConfirmar(prox.renda) && <div className="larga"><dt>Quando o inquilino pagar a nova renda, regista aqui o mês</dt><dd className="cima-2"><ComecouAPagar r={prox.renda} /></dd></div>}
             <div className="larga"><dt>Observações</dt><dd><TextoEditavel campo="observacoes" id={c.id} valor={c.notas} nome="Observações" vazio="Acrescentar observações" /></dd></div>
           </dl>
         </div>
         <div className="cartao"><h2>Histórico de rendas</h2>
           <Historico c={c} uid={u.id} />
-          <details style={{ marginTop: 16 }}><summary>Acrescentar renda à mão</summary>
+          <details className="cima-4"><summary>Acrescentar renda à mão</summary>
             <Formulario key={c.rendas.length} acao={novaRenda} botao="Acrescentar">
               <input type="hidden" name="contrato_id" value={c.id} />
               <div className="grelha">

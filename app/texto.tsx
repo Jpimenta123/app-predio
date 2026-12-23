@@ -32,7 +32,7 @@ export function TextoEditavel({ campo, id, valor, nome, vazio }: {
       <textarea name="texto" aria-label={nome} rows={Math.max(3, valor.split('\n').length + 1)} defaultValue={valor} autoFocus />
       <div className="acoes"><button className="mini" disabled={aEnviar}>{aEnviar ? 'Um momento…' : 'Guardar'}</button>
         <button type="button" className="mini sec" disabled={aEnviar} onClick={() => mudar(false)}>Cancelar</button></div>
-      <div aria-live="polite">{estado?.erro && <div className="caixa er" style={{ margin: '8px 0 0' }}>{estado.erro}</div>}</div>
+      <div aria-live="polite">{estado?.erro && <div className="caixa er cima-2">{estado.erro}</div>}</div>
     </form>
   )
 }

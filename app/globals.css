@@ -1,176 +1,201 @@
-/* Azulejo, cal e telha: as cores de uma fachada portuguesa. */
+/*
+ * Minimalismo funcional: a cor significa sempre alguma coisa.
+ * Azul é "podes clicar"; verde, amarelo e vermelho são estados; o resto é neutro.
+ * O desenho do prédio é a única zona ilustrada e tem as suas próprias cores (--predio-*).
+ */
 :root {
-  --fundo: #f3f6fa; --papel: #fff; --tinta: #14233b; --suave: #53627a; --linha: #d7e0ec;
-  --azul: #1d4f91; --azul-escuro: #173f78; --azul-claro: #e3edf9; --telha: #bb4f2b;
-  --aviso: #7d4a00; --aviso-f: #ffefcf; --erro: #a02a1d; --erro-f: #fde6e2; --ok: #14613c; --ok-f: #dcf3e6;
+  /* Neutros e ação */
+  --papel: #fff; --cal: #f2f4f7; --linha: #d5dbe3; --contorno: #7f8b9b; --suave: #566173; --tinta: #1a2433;
+  --acao: #1d4f91; --acao-forte: #173f78;
+  /* Estados: texto, fundo e marca */
+  --ok: #14613c; --ok-f: #e6f4ec; --ok-m: #2f9e64;
+  --aviso: #7d4a00; --aviso-f: #fff3d6; --aviso-m: #b87900;
+  --erro: #a02a1d; --erro-f: #fdece9; --erro-m: #cf3a2a;
+  /* Letra: tamanho/linha */
+  --t-nota: 14px/20px; --t-corpo: 16px/24px; --t-destaque: 18px/24px; --t-seccao: 20px/28px; --t-titulo: 28px/36px; --t-valor: 36px/44px;
+  --familia: var(--letra), "Segoe UI", sans-serif;
+  /* Espaço */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --e8: 72px;
+  /* Forma */
+  --canto: 4px; --canto-painel: 8px; --alvo: 44px; --alvo-mini: 32px;
+  /* Desenho do prédio */
+  --predio-telha: #bb4f2b; --predio-telha-clara: #cf6640; --predio-telha-escura: #9c3f20;
+  --predio-parede: #edf3fb; --predio-moldura: #a8bbd4; --predio-ferro: #22344f; --predio-chao: #aab4c1;
   --azulejo:
     radial-gradient(circle at 50% 50%, transparent 4.5px, #b9d0ec 5px 6px, transparent 6.5px),
     radial-gradient(circle at 0 0, #9dbde3 0 3.5px, transparent 4px), radial-gradient(circle at 100% 0, #9dbde3 0 3.5px, transparent 4px),
     radial-gradient(circle at 0 100%, #9dbde3 0 3.5px, transparent 4px), radial-gradient(circle at 100% 100%, #9dbde3 0 3.5px, transparent 4px);
 }
+/* Cor de cada situação, usada na moldura, no ponto e na legenda. */
+.verde { --cor: var(--ok-m) } .amarelo { --cor: var(--aviso-m) } .vermelho { --cor: var(--erro-m) }
+
 * { box-sizing: border-box }
-body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.5 var(--letra), "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased }
-a { color: var(--azul); text-underline-offset: 3px }
-h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.02em; margin: 0; font-weight: 700; text-wrap: balance }
-h2 { font-size: 19px; line-height: 1.3; margin: 0 0 16px; font-weight: 650 }
-p { margin: 0 0 12px; max-width: 70ch }
-:focus-visible { outline: 3px solid var(--telha); outline-offset: 2px }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 var(--t-corpo) var(--familia); -webkit-font-smoothing: antialiased }
+a { color: var(--acao); text-underline-offset: 3px }
+h1 { font: 700 var(--t-titulo) var(--familia); letter-spacing: -.02em; margin: 0; text-wrap: balance }
+h2 { font: 600 var(--t-seccao) var(--familia); margin: 0 0 var(--e4) }
+p { margin: 0 0 var(--e3); max-width: 70ch }
+:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 /* Topo */
-.topo { background: var(--azul-escuro); color: #fff }
-.topo > div { max-width: 1220px; margin: auto; padding: 0 24px; display: flex; align-items: center; gap: 32px }
-.topo a { color: #fff; text-decoration: none } .marca { font-weight: 700; font-size: 17px; white-space: nowrap }
-.topo nav { display: flex; gap: 4px; flex: 1 }
-.topo nav a { padding: 18px 12px 14px; border-bottom: 4px solid transparent; color: #cfdef2; white-space: nowrap }
-.topo nav a:hover { color: #fff } .topo nav a[aria-current] { color: #fff; font-weight: 600; border-color: #ffc861 }
-.topo button { background: none; border-color: #7f9cc4; padding: 6px 14px } .topo button:hover { background: #ffffff1a }
-.topo :focus-visible { outline-color: #ffc861 }
-main { max-width: 1220px; margin: auto; padding: 32px 24px 72px }
-.cab { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px }
-.suave { color: var(--suave) } .peq { font-size: 14px }
+.topo { background: var(--cal); border-bottom: 1px solid var(--linha) }
+.topo > div { max-width: 1220px; margin: auto; padding: 0 var(--e5); display: flex; align-items: center; gap: var(--e6) }
+.topo a { color: var(--tinta); text-decoration: none } .marca { font-weight: 700; white-space: nowrap }
+.topo nav { display: flex; gap: var(--e1); flex: 1 }
+.topo nav a { padding: var(--e4) var(--e3) 13px; border-bottom: 3px solid transparent; color: var(--suave); white-space: nowrap }
+.topo nav a:hover { color: var(--acao) } .topo nav a[aria-current] { color: var(--tinta); font-weight: 600; border-color: var(--acao) }
+.topo button { background: none; border-color: transparent; color: var(--acao) } .topo button:hover { background: var(--linha) }
+main { max-width: 1220px; margin: auto; padding: var(--e6) var(--e5) var(--e8) }
+.cab { display: flex; justify-content: space-between; align-items: end; gap: var(--e4); flex-wrap: wrap; margin-bottom: var(--e6) }
+.suave { color: var(--suave) } .peq { font-size: 14px; line-height: 20px }
 
-/* Blocos */
-.cartao { background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; padding: 24px; margin-bottom: 20px }
-.totais { display: flex; flex-wrap: wrap; gap: 12px 48px; margin-bottom: 28px }
-.totais div { display: flex; flex-direction: column } .totais strong { font-size: 28px; line-height: 1.25; letter-spacing: -.01em; }
-.caixa { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; background: var(--aviso-f); color: var(--aviso) }
+/* Blocos: a informação fica sobre branco; só os formulários têm fundo. */
+.cartao { margin-bottom: var(--e7) }
+.cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar, .entrar .cartao { background: var(--cal); border-radius: var(--canto-painel); padding: var(--e5) }
+.totais { display: flex; flex-wrap: wrap; gap: var(--e4) var(--e7); margin-bottom: var(--e6) }
+.totais div { display: flex; flex-direction: column } .totais strong { font: 700 var(--t-titulo) var(--familia); letter-spacing: -.01em }
+.caixa { padding: var(--e3) var(--e4); border-radius: var(--canto-painel); margin-bottom: var(--e4); background: var(--aviso-f); color: var(--aviso) }
 .caixa.er { background: var(--erro-f); color: var(--erro) } .caixa.ok { background: var(--ok-f); color: var(--ok) }
-.et { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 13.5px; font-weight: 550; background: var(--azul-claro); color: var(--azul-escuro) }
+.et { display: inline-block; padding: 2px var(--e2); border-radius: var(--canto); font: 600 var(--t-nota) var(--familia); background: var(--cal); color: var(--acao-forte) }
 .et.av { background: var(--aviso-f); color: var(--aviso) } .et.er { background: var(--erro-f); color: var(--erro) } .et.ok { background: var(--ok-f); color: var(--ok) }
-.dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px 24px; margin: 0 } .dados dt { font-size: 14px; color: var(--suave) } .dados dd { margin: 0; font-weight: 550 }
-.dados .renda dd { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--e5); margin: 0 } .dados dt { font: 400 var(--t-nota) var(--familia); color: var(--suave) } .dados dd { margin: 0; font-weight: 600 }
+.dados .renda dd { font: 700 var(--t-titulo) var(--familia); letter-spacing: -.01em }
 .notas { white-space: pre-line }
 
-/* Tabelas */
-.rolar { overflow-x: auto; padding: 0 }
-table { width: 100%; border-collapse: collapse } th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top }
-th { font-size: 14px; color: var(--suave); font-weight: 550; white-space: nowrap } tbody tr:last-child td { border-bottom: 0 } tbody tr:hover { background: #f7fafd }
-tfoot td { font-weight: 700; border-top: 2px solid var(--azul); border-bottom: 0 }
+/* Tabelas: a situação lê-se na etiqueta; o que está tratado leva moldura verde. */
+.rolar { overflow-x: auto }
+table { width: 100%; border-collapse: collapse } th, td { padding: var(--e3) var(--e4); text-align: left; border-bottom: 1px solid var(--linha); vertical-align: top }
+th { font: 400 var(--t-nota) var(--familia); color: var(--suave); white-space: nowrap; border-bottom-color: var(--contorno) }
+tbody tr:last-child td { border-bottom: 0 } tbody tr:hover { background: var(--cal) }
+tbody tr.verde { box-shadow: inset 0 0 0 2px var(--cor) }
+tfoot td { font-weight: 700; border-top: 1px solid var(--tinta); border-bottom: 0 }
 th.n, td.n { text-align: right; white-space: nowrap }
 
 /* Botões e campos */
-button, .botao { font: inherit; font-weight: 600; line-height: 1.4; border: 1px solid var(--azul); background: var(--azul); color: #fff; padding: 9px 17px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; transition: background .15s, border-color .15s }
-button:hover, .botao:hover { background: var(--azul-escuro) }
+button, .botao { font: 600 var(--t-corpo) var(--familia); min-height: var(--alvo); border: 1px solid var(--acao); background: var(--acao); color: #fff; padding: var(--e2) var(--e4); border-radius: var(--canto); cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s }
+.botao { display: inline-flex; align-items: center }
+button:hover, .botao:hover { background: var(--acao-forte) }
 button:disabled { opacity: .55; cursor: default }
-button.sec, .botao.sec { background: var(--papel); color: var(--azul) } button.sec:hover, .botao.sec:hover { background: var(--azul-claro) }
-button.mau { background: var(--papel); color: var(--erro); border-color: #dba59e } button.mau:hover { background: var(--erro-f) }
-button.mini, .botao.mini { padding: 5px 11px; font-size: 14px }
-label { display: block; font-size: 14px; color: var(--suave); font-weight: 550 }
-input, textarea, select { font: inherit; font-size: 16px; font-weight: 450; width: 100%; padding: 9px 12px; border: 1px solid #a9b8cc; border-radius: 6px; background: #fff; color: var(--tinta); margin-top: 4px }
-input:hover, textarea:hover, select:hover { border-color: var(--azul) }
-input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--azul) }
-.grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px } .larga { grid-column: 1 / -1 }
-.acoes { display: flex; gap: 10px; flex-wrap: wrap; align-items: end } .acoes label { min-width: 160px }
-summary { cursor: pointer; color: var(--azul); font-weight: 600 } details[open] > summary { margin-bottom: 16px }
+button.sec, .botao.sec { background: var(--papel); color: var(--acao) } button.sec:hover, .botao.sec:hover { background: var(--cal) }
+button.mau { background: var(--papel); color: var(--erro); border-color: var(--linha) } button.mau:hover { background: var(--erro-f) }
+button.mini, .botao.mini { min-height: var(--alvo-mini); padding: var(--e1) var(--e3); font-size: 14px; line-height: 20px }
+button.lig { min-height: 0; background: none; border: 0; padding: var(--e1) 0; font-size: 14px; line-height: 20px; color: var(--acao); text-decoration: underline; text-underline-offset: 3px } button.lig:hover { background: none; color: var(--acao-forte) }
+label { display: block; font: 600 var(--t-nota) var(--familia) }
+input, textarea, select { font: 400 var(--t-corpo) var(--familia); width: 100%; min-height: var(--alvo); padding: var(--e2) var(--e3); border: 1px solid var(--contorno); border-radius: var(--canto); background: var(--papel); color: var(--tinta); margin-top: var(--e1) }
+input:hover, textarea:hover, select:hover { border-color: var(--acao) }
+input[type=checkbox] { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; accent-color: var(--acao) }
+.grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--e4); margin-bottom: var(--e4) } .larga { grid-column: 1 / -1 }
+.acoes { display: flex; gap: var(--e2); flex-wrap: wrap; align-items: end } .acoes.centro { align-items: center } .acoes label { min-width: 160px } .acoes label.junta { min-width: 0 }
+summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] > summary { margin-bottom: var(--e4) }
+
+/* Botão que abre um pequeno formulário */
+.abre { display: inline-block; max-width: 100%; text-align: left }
+.abre > summary { display: inline-block; list-style: none; padding: 5px var(--e3); border: 1px solid var(--acao); border-radius: var(--canto); font: 600 var(--t-nota) var(--familia); background: var(--papel) }
+.abre > summary::-webkit-details-marker { display: none } .abre > summary:hover { background: var(--cal) } .abre[open] > summary { margin-bottom: var(--e2) }
+.mes { display: flex; gap: var(--e2); margin-bottom: var(--e2) } .mes label { min-width: 90px } .mes label:first-child { min-width: 130px }
+.ano { display: flex; align-items: center; gap: var(--e2) } .ano select { width: auto; margin: 0; font-weight: 600 }
+
+/* Texto que se edita no próprio sítio */
+.texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 var(--e2) } td.nota { min-width: 200px }
 
 /* Página inicial */
-.inicio { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 40px; align-items: start }
-.inicio aside { grid-column: 2; grid-row: 1; position: sticky; top: 24px }
-.total { display: flex; flex-direction: column; color: var(--suave); padding-bottom: 24px; border-bottom: 1px solid var(--linha); margin-bottom: 24px }
-.total strong { font-size: 38px; line-height: 1.2; letter-spacing: -.02em; color: var(--tinta); }
-.tratar h2 { margin-bottom: 10px } .tratar ul { list-style: none; padding: 0; margin: 0 0 16px } .tratar li { padding: 10px 14px; background: var(--aviso-f); color: var(--aviso); border-radius: 6px; margin-bottom: 8px } .tratar li span { display: block; font-size: 14.5px }
+.inicio { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: var(--e7); align-items: start }
+.inicio aside { grid-column: 2; grid-row: 1; position: sticky; top: var(--e5) }
+.total { display: flex; flex-direction: column; color: var(--suave); padding-bottom: var(--e5); border-bottom: 1px solid var(--linha); margin-bottom: var(--e5) }
+.total strong { font: 700 var(--t-valor) var(--familia); letter-spacing: -.02em; color: var(--tinta) }
+.tratar h2 { margin-bottom: var(--e2) } .tratar ul { list-style: none; padding: 0; margin: 0 0 var(--e4) }
+.tratar li { padding: var(--e3) 0; border-bottom: 1px solid var(--linha) } .tratar li span { display: block; font: 400 var(--t-nota) var(--familia); color: var(--suave) }
+.tratar li > b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cor, var(--contorno)); margin-right: var(--e2) }
+.tratar li .abre { margin-top: var(--e2) } .tratar > .et { margin-bottom: var(--e2) }
+
+/* Contas por ano */
+.contas { padding-bottom: var(--e5); border-bottom: 1px solid var(--linha); margin-bottom: var(--e5) } .contas h2 { margin-bottom: var(--e2) }
+.contas details { border-bottom: 1px solid var(--linha) } .contas summary { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; list-style: none; color: var(--tinta) } .contas summary::-webkit-details-marker { display: none }
+.contas summary b::before { content: "▸"; display: inline-block; width: 16px; color: var(--acao); transition: transform .15s } .contas [open] > summary b::before { transform: rotate(90deg) translateX(1px) }
+.contas details[open] > summary { margin: 0 } .contas summary:hover { color: var(--acao) } .contas details[open] > summary span { visibility: hidden }
+.contas dl { margin: 0 0 var(--e3); padding-left: var(--e4) } .contas dl div { display: flex; justify-content: space-between; gap: var(--e3); padding: 2px 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
+.contas .saldo { border-top: 1px solid var(--tinta); margin-top: var(--e1); padding-top: var(--e2) } .contas .saldo dt, .contas .saldo dd { font: 600 var(--t-destaque) var(--familia); color: var(--tinta) } .contas .neg { color: var(--erro) }
+.contas p { margin: 0 0 var(--e3); font: 400 var(--t-nota) var(--familia); color: var(--suave) } .contas > p { margin: var(--e3) 0 0 } .contas details p { padding-left: var(--e4) }
 
 /* Desenho do prédio */
-.predio { grid-column: 1; grid-row: 1; min-width: 0; border-bottom: 10px solid #aab4c1 }
-.telhado { height: 44px; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse 9px 11px at 50% 0, #cf6640 0 85%, #9c3f20 90% 100%, transparent 101%) 0 0 / 18px 11px, #9c3f20 }
-.piso { position: relative; display: flex; gap: 16px; margin: 0 14px; padding: 16px 16px 16px 62px; background: var(--azulejo) 0 0 / 20px 20px #edf3fb; border-bottom: 7px solid #fff; box-shadow: inset 0 -1px #b7c6da, inset 1px 0 #c3d1e4, inset -1px 0 #c3d1e4 }
-.piso .num { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); min-width: 34px; padding: 3px 5px; text-align: center; font-size: 14px; font-weight: 700; color: #fff; background: var(--azul); border-radius: 3px }
+.predio { grid-column: 1; grid-row: 1; min-width: 0; border-bottom: 10px solid var(--predio-chao) }
+.telhado { height: 44px; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse 9px 11px at 50% 0, var(--predio-telha-clara) 0 85%, var(--predio-telha-escura) 90% 100%, transparent 101%) 0 0 / 18px 11px, var(--predio-telha-escura) }
+.piso { position: relative; display: flex; gap: 16px; margin: 0 14px; padding: 16px 16px 16px 62px; background: var(--azulejo) 0 0 / 20px 20px var(--predio-parede); border-bottom: 7px solid #fff; box-shadow: inset 0 -1px #b7c6da, inset 1px 0 #c3d1e4, inset -1px 0 #c3d1e4 }
+.piso .num { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); min-width: 34px; padding: 3px 5px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 700; color: #fff; background: var(--acao); border-radius: var(--canto) }
 .piso.rc { background: #dfe5ec } .piso.gar { background: #c5ced9; border: 0 }
 .piso.gar > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; flex: 1 }
-.fr { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; color: var(--tinta); text-decoration: none; background: #fff; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px #a8bbd4; transition: box-shadow .15s }
-.fr:hover, .fr:focus-visible { box-shadow: 0 0 0 3px var(--azul) }
+.fr { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; color: var(--tinta); text-decoration: none; background: var(--papel); border-radius: var(--canto); overflow: hidden; box-shadow: 0 0 0 1px var(--predio-moldura); transition: box-shadow .15s }
+.fr:hover, .fr:focus-visible { box-shadow: 0 0 0 3px var(--acao) }
+.fr:is(.verde, .amarelo, .vermelho) { box-shadow: 0 0 0 3px var(--cor) } .fr:is(.verde, .amarelo, .vermelho):is(:hover, :focus-visible) { box-shadow: 0 0 0 4px var(--acao) }
 .placa { padding: 10px 14px 12px; display: flex; flex-direction: column; align-items: start; gap: 2px; flex: 1 }
 .placa .linha { display: flex; justify-content: space-between; gap: 0 10px; flex-wrap: wrap; width: 100% }
-.fr b { color: var(--azul-escuro); font-weight: 700 } .quem { font-size: 14.5px; line-height: 1.35; color: var(--suave); overflow-wrap: anywhere } .quanto { font-weight: 600; white-space: nowrap }
-.placa .et { margin-top: 5px }
+.fr b { color: var(--acao-forte); font-weight: 700 } .quem { font-size: 14px; line-height: 20px; color: var(--suave); overflow-wrap: anywhere } .quanto { font-weight: 600; white-space: nowrap }
+.placa .et { margin-top: var(--e1) }
 .janelas { display: flex; justify-content: center; align-items: end; gap: 10%; padding: 14px 10px 0; background: #f6f9fd; border-bottom: 3px solid #cbd8e8 }
 .janelas i { --luz: linear-gradient(#ffe7a3, #ffcf6b); width: 15%; max-width: 46px; height: 46px; margin-bottom: 14px; border: 3px solid #fff; box-shadow: 0 0 0 1px #8ba3c2; background: linear-gradient(90deg, transparent calc(50% - 1.5px), #fff 0 calc(50% + 1.5px), transparent 0), var(--luz) }
-.janelas .varanda { width: 30%; max-width: 92px; height: 62px; margin-bottom: 0; border-bottom: 0; background: linear-gradient(#22344f 0 0) 0 60% / 100% 3px no-repeat, repeating-linear-gradient(90deg, #22344f 0 2px, transparent 2px 9px) bottom / 100% 42% no-repeat, linear-gradient(90deg, transparent calc(50% - 1.5px), #fff 0 calc(50% + 1.5px), transparent 0), var(--luz) }
+.janelas .varanda { width: 30%; max-width: 92px; height: 62px; margin-bottom: 0; border-bottom: 0; background: linear-gradient(var(--predio-ferro) 0 0) 0 60% / 100% 3px no-repeat, repeating-linear-gradient(90deg, var(--predio-ferro) 0 2px, transparent 2px 9px) bottom / 100% 42% no-repeat, linear-gradient(90deg, transparent calc(50% - 1.5px), #fff 0 calc(50% + 1.5px), transparent 0), var(--luz) }
 .vaga .janelas i { --luz: #8494a9 } .vaga .quem { color: var(--aviso); font-weight: 600 }
 .fr:hover .janelas i { filter: brightness(1.07) }
-.montra { height: 54px; background: repeating-linear-gradient(90deg, var(--telha) 0 20px, #fff 20px 40px) top / 100% 20px no-repeat, linear-gradient(90deg, transparent calc(33% - 2px), #22344f 0 33%, transparent 0 calc(67% - 2px), #22344f 0 67%, transparent 0), linear-gradient(#ffe7a3, #ffd77f); border-bottom: 5px solid #22344f }
+.montra { height: 54px; background: repeating-linear-gradient(90deg, var(--predio-telha) 0 20px, #fff 20px 40px) top / 100% 20px no-repeat, linear-gradient(90deg, transparent calc(33% - 2px), var(--predio-ferro) 0 33%, transparent 0 calc(67% - 2px), var(--predio-ferro) 0 67%, transparent 0), linear-gradient(#ffe7a3, #ffd77f); border-bottom: 5px solid var(--predio-ferro) }
 .portao { height: 40px; background: linear-gradient(#5b6b80 0 0) 50% calc(100% - 7px) / 22px 4px no-repeat, repeating-linear-gradient(#eef2f6 0 8px, #b4c0ce 8px 10px); border-bottom: 3px solid #7e8da0 }
 
 /* Entrada */
-.entrar { max-width: 380px; margin: 12vh auto 0; padding: 0 20px } .entrar h1 { font-size: 26px; margin-bottom: 20px } .entrar button { width: 100%; margin-top: 16px }
-.entrar .cartao { border-radius: 0 0 8px 8px; border-top: 0 } .fachada .janelas { background: var(--azulejo) 0 0 / 20px 20px #edf3fb; margin: 0 }
+.entrar { max-width: 380px; margin: 12vh auto 0; padding: 0 var(--e5) } .entrar h1 { margin-bottom: var(--e5) } .entrar button { width: 100%; margin-top: var(--e4) }
+.entrar .cartao { border-radius: 0 0 var(--canto-painel) var(--canto-painel) } .fachada .janelas { background: var(--azulejo) 0 0 / 20px 20px var(--predio-parede); margin: 0 }
 
-/* Cartas */
+/* Aumentos: legenda das cores */
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); margin: var(--e4) 0 0; padding: 0; font: 400 var(--t-nota) var(--familia); color: var(--suave) }
+.legenda li { display: flex; gap: var(--e2) } .legenda li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--cor) }
+.anular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e4); margin: var(--e4) 0 }
+
+/* Despesas e impostos */
+.anos { display: flex; gap: var(--e5); overflow-x: auto; border-bottom: 1px solid var(--linha); margin-bottom: var(--e6) }
+.anos a { flex: none; padding: var(--e2) 0; border-bottom: 3px solid transparent; text-decoration: none; color: var(--suave) } .anos a:hover { border-color: var(--contorno) } .anos a[aria-current] { border-color: var(--acao) }
+.anos a:focus-visible { outline-offset: -3px }
+.anos b { display: block; font: 600 var(--t-destaque) var(--familia); color: var(--tinta) }
+.largar.arrasta { outline: 3px dashed var(--acao) }
+.recusados { margin: var(--e1) 0 0; padding-left: 20px }
+.rascunhos { list-style: none; margin: var(--e5) 0 var(--e4); padding: 0; border-top: 1px solid var(--linha) }
+.rascunhos li { display: grid; grid-template-columns: 20px 155px minmax(0, 1fr) 170px 120px; gap: var(--e2) var(--e3); align-items: end; padding: var(--e4) 0; border-bottom: 1px solid var(--linha) }
+.rascunhos li > input[type=checkbox] { margin-bottom: 12px } .rascunhos .fora > label { opacity: .5 }
+.pe { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: var(--e1) var(--e4); align-items: center; overflow-wrap: anywhere } .pe .lig { margin-left: auto }
+.junta { color: var(--acao); text-decoration: underline; text-underline-offset: 3px; cursor: pointer } .junta:focus-within { outline: 3px solid var(--acao); outline-offset: 2px }
+.porandar { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 0 var(--e7) } .porandar div { display: flex; justify-content: space-between; gap: var(--e4); padding: var(--e2) 0; border-bottom: 1px solid var(--linha) } .porandar dd { margin: 0; font-weight: 600; text-align: right }
+
+/* Cartas: imitam o Word, por isso não seguem os tokens. */
 .folha { background: #fff; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto 24px; padding: 25mm 30mm; border: 1px solid var(--linha); font: 11pt/1.3 Calibri, Carlito, sans-serif; color: #000 }
 .folha p { margin: 0 0 8pt; text-align: justify; max-width: none } .folha .bl p { margin: 0; text-align: left } .folha .dest { margin: 22pt 0 44pt 50% } .folha hr { margin-top: 40pt }
 
+/* Só margem em cima, ou em baixo. Ficam no fim para ganharem à margem do próprio elemento. */
+.cima-0 { margin: 0 } .cima-1 { margin: var(--e1) 0 0 } .cima-2 { margin: var(--e2) 0 0 } .cima-3 { margin: var(--e3) 0 0 } .cima-4 { margin: var(--e4) 0 0 }
+.baixo-2 { margin-bottom: var(--e2) } .baixo-4 { margin-bottom: var(--e4) }
+
 @media (max-width: 1000px) {
-  .inicio { grid-template-columns: minmax(0, 1fr); gap: 28px } .inicio aside, .predio { grid-column: 1; grid-row: auto } .inicio aside { position: static }
+  .inicio { grid-template-columns: minmax(0, 1fr); gap: var(--e6) } .inicio aside, .predio { grid-column: 1; grid-row: auto } .inicio aside { position: static }
 }
 @media (max-width: 820px) {
-  .topo > div { flex-wrap: wrap; gap: 0 16px; padding: 10px 16px 0; justify-content: space-between }
-  .topo nav { order: 3; flex: 0 0 calc(100% + 32px); margin: 4px -16px 0; padding: 0 8px; overflow-x: auto; scrollbar-width: none } .topo nav a { padding: 10px 9px 8px }
-  main { padding: 24px 16px 56px } h1 { font-size: 28px }
+  .topo > div { flex-wrap: wrap; gap: 0 var(--e4); padding: var(--e2) var(--e4) 0; justify-content: space-between }
+  .topo nav { order: 3; flex: 0 0 calc(100% + 32px); margin: var(--e1) -16px 0; padding: 0 var(--e1); overflow-x: auto; scrollbar-width: none } .topo nav a:focus-visible { outline-offset: -3px }
+  main { padding: var(--e5) var(--e4) var(--e7) }
   /* Cada linha da tabela passa a um bloco, com o nome da coluna ao lado do valor. */
   .rolar { overflow: visible } .rolar table, .rolar tbody, .rolar tfoot, .rolar tr { display: block } .rolar thead { display: none }
-  .rolar tr { padding: 14px 16px; border-bottom: 1px solid var(--linha) } .rolar tbody:last-child tr:last-child { border: 0 }
-  .rolar td, .rolar td.n { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border: 0; text-align: right; white-space: normal } .rolar td:empty { display: none }
-  .rolar td[data-t]::before { content: attr(data-t); color: var(--suave); font-weight: 450; text-align: left; flex: none }
-  .rolar td.titulo { display: block; text-align: left; font-size: 17px } .rolar td.bloco { display: block; text-align: left; padding-top: 8px } .rolar td.bloco::before { display: block }
+  .rolar tr { padding: var(--e4); border-bottom: 1px solid var(--linha) } .rolar tbody:last-child tr:last-child { border: 0 }
+  .rolar td, .rolar td.n { display: flex; justify-content: space-between; gap: var(--e4); padding: var(--e1) 0; border: 0; text-align: right; white-space: normal } .rolar td:empty { display: none }
+  .rolar td[data-t]::before { content: attr(data-t); color: var(--suave); font-weight: 400; text-align: left; flex: none }
+  .rolar td.titulo { display: block; text-align: left; font-size: 18px } .rolar td.bloco { display: block; text-align: left; padding-top: var(--e2) } .rolar td.bloco::before { display: block }
+  .rascunhos li { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr); align-items: start } .rascunhos li > input[type=checkbox] { margin: 28px 0 0 } .rascunhos label { min-width: 0 }
+  .rascunhos .desc { grid-column: 2 / -1; grid-row: 1 } .rascunhos li > label:nth-of-type(1) { grid-column: 2; grid-row: 2 } .rascunhos li > label:nth-of-type(4) { grid-column: 3; grid-row: 2 } .rascunhos li > label:nth-of-type(3) { grid-column: 2 / -1; grid-row: 3 }
 }
 @media (max-width: 560px) {
-  .cartao { padding: 18px 16px } .cartao.rolar { padding: 0 }
-  .telhado { height: 30px } .piso { margin: 0 6px; padding: 26px 8px 10px; gap: 8px } .piso .num { left: 8px; top: 0; transform: none; border-radius: 0 0 3px 3px; font-size: 13px; line-height: 1.2 }
+  .cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar { padding: var(--e4) }
+  .telhado { height: 30px } .piso { margin: 0 6px; padding: 30px 8px 10px; gap: 8px } .piso .num { left: 8px; top: 0; transform: none; border-radius: 0 0 var(--canto) var(--canto) }
   .piso.gar > div { grid-template-columns: 1fr 1fr; gap: 8px } .placa { padding: 8px 10px 10px }
   .folha { padding: 24px 20px; min-height: 0 } .folha .dest { margin-left: 25% }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 @media print {
   @page { size: A4; margin: 25mm 30mm }
-  body { background: #fff } .topo, .so-ecra { display: none !important } main { padding: 0; max-width: none }
+  .topo, .so-ecra { display: none !important } main { padding: 0; max-width: none }
   .folha { border: 0; padding: 0; margin: 0; width: auto; min-height: 0; break-after: page } .folha:last-child { break-after: auto }
 }
-
-/* Botão que abre um pequeno formulário */
-.abre { display: inline-block; max-width: 100%; text-align: left } .abre > summary { display: inline-block; list-style: none; padding: 6px 13px; border-radius: 6px; font-size: 15px; background: var(--ok); color: #fff }
-.abre > summary::-webkit-details-marker { display: none } .abre > summary:hover { background: #0f4d2f } .abre[open] > summary { margin-bottom: 10px }
-.mes { display: flex; gap: 10px; margin-bottom: 10px } .mes label:first-child { min-width: 130px } .mes label { min-width: 90px }
-.ano { display: flex; align-items: center; gap: 10px } .ano select { width: auto; margin: 0; font-weight: 600 }
-
-/* Mapa de cores dos prazos */
-.verde { --cor: #2f9e64; --cor-f: #f0faf4 } .amarelo { --cor: #e9a100; --cor-f: #fff8e6 } .vermelho { --cor: #cf3a2a; --cor-f: #fdeeeb }
-tbody tr:is(.verde, .amarelo, .vermelho), tbody tr:is(.verde, .amarelo, .vermelho):hover { background: var(--cor-f); box-shadow: inset 5px 0 var(--cor) }
-tr:is(.amarelo, .vermelho) .et:is(.av, .er) { background: var(--cor); color: #2b1a00 } tr.vermelho .et.er { color: #fff }
-.fr:is(.amarelo, .vermelho) { box-shadow: 0 0 0 3px var(--cor) } .fr:is(.amarelo, .vermelho) .placa { background: var(--cor-f) }
-.fr:is(.amarelo, .vermelho):is(:hover, :focus-visible) { box-shadow: 0 0 0 4px var(--azul) }
-.fr.amarelo .et.av { background: var(--cor); color: #2b1a00 } .fr.vermelho .et.er { background: var(--cor); color: #fff }
-.tratar li.vermelho { background: var(--erro-f); color: var(--erro) }
-.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; padding: 0; font-size: 14px; color: var(--suave) }
-.legenda li { display: flex; gap: 8px } .legenda li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 3px; background: var(--cor) }
-
-/* Texto que se edita no próprio sítio */
-.texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 8px } td.nota { min-width: 200px }
-button.lig { background: none; border: 0; padding: 4px 0; font-size: 14px; color: var(--azul); text-decoration: underline; text-underline-offset: 3px } button.lig:hover { background: none; color: var(--azul-escuro) }
-
-/* Despesas */
-.anos { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 14px; padding: 2px 2px 8px }
-.anos a { flex: none; min-width: 130px; padding: 10px 16px; background: var(--papel); border: 1px solid var(--linha); border-radius: 8px; text-decoration: none; color: var(--suave) } .anos a:hover { border-color: var(--azul) }
-.anos b { display: block; font-size: 18px; color: var(--azul-escuro) } .anos a[aria-current] { background: var(--azul); border-color: var(--azul); color: #dce8f7 } .anos a[aria-current] b { color: #fff }
-.largar.arrasta { outline: 3px dashed var(--azul); background: var(--azul-claro) }
-.rascunhos { list-style: none; margin: 20px 0 16px; padding: 0; border-top: 1px solid var(--linha) }
-.rascunhos li { display: grid; grid-template-columns: 20px 155px minmax(0, 1fr) 170px 120px; gap: 8px 12px; align-items: end; padding: 14px 0; border-bottom: 1px solid var(--linha) }
-.rascunhos li > input[type=checkbox] { margin-bottom: 12px } .rascunhos .fora > label { opacity: .5 }
-.pe { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; overflow-wrap: anywhere } .pe .lig { margin-left: auto }
-.junta { color: var(--azul); text-decoration: underline; text-underline-offset: 3px; cursor: pointer } .junta:focus-within { outline: 3px solid var(--telha); outline-offset: 2px }
-.porandar { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 0 40px } .porandar div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--linha) } .porandar dd { margin: 0; font-weight: 600; text-align: right }
-@media (max-width: 820px) {
-  .rascunhos li { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr); align-items: start } .rascunhos li > input[type=checkbox] { margin: 28px 0 0 } .rascunhos label { min-width: 0 }
-  .rascunhos .desc { grid-column: 2 / -1; grid-row: 1 } .rascunhos li > label:nth-of-type(1) { grid-column: 2; grid-row: 2 } .rascunhos li > label:nth-of-type(4) { grid-column: 3; grid-row: 2 } .rascunhos li > label:nth-of-type(3) { grid-column: 2 / -1; grid-row: 3 }
-}
-
-.anular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 18px 0 }
-
-/* Contas por ano */
-.contas { padding-bottom: 20px; border-bottom: 1px solid var(--linha); margin-bottom: 24px } .contas h2 { margin-bottom: 8px }
-.contas details { border-bottom: 1px solid var(--linha) } .contas summary { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; list-style: none; color: var(--tinta) } .contas summary::-webkit-details-marker { display: none }
-.contas summary b::before { content: "▸"; display: inline-block; width: 16px; color: var(--azul); transition: transform .15s } .contas [open] > summary b::before { transform: rotate(90deg) translateX(1px) }
-.contas details[open] > summary { margin: 0 } .contas summary:hover { color: var(--azul) } .contas details[open] > summary span { visibility: hidden }
-.contas dl { margin: 0 0 12px; padding-left: 16px } .contas dl div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
-.contas .saldo { border-top: 1px solid var(--tinta); margin-top: 5px; padding-top: 7px } .contas .saldo dt, .contas .saldo dd { font-weight: 700; color: var(--tinta); font-size: 18px } .contas .neg { color: var(--erro) }
-.contas p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.4; color: var(--suave) } .contas > p { margin: 12px 0 0 } .contas details p { padding-left: 16px }

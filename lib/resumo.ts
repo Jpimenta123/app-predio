@@ -14,7 +14,9 @@ export async function lerResumo() {
       .find(x => x.tipo !== 'nao' && (x.renda?.data_carta ? porConfirmar(x.renda) : x.inicio > dia))
     const prox = a && a.tipo !== 'nao' ? a : undefined
     const sit = situacao(prox ?? { tipo: 'nao', motivo: '' }, dia)
-    return { u, c, sit, confirmar: prox?.tipo === 'enviado' && !!sit.cor, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && !!sit.cor }
+    // Ocupada, sem nada para fazer agora e sem saída marcada. Não quer dizer que a renda do mês foi paga.
+    const emOrdem = !!c && !c.fim && !sit.cor
+    return { u, c, sit, emOrdem, confirmar: prox?.tipo === 'enviado' && !!sit.cor, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && !!sit.cor }
   })
   return {
     dia, linhas, unidades: us,
