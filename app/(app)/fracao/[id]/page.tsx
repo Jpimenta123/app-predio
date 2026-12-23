@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { cancelarEntrada, guardarFracao, guardarRenda, novoContrato } from '@/app/acoes'
 import { CampoMes } from '../../pagamento'
 import { AFazer } from './afazer'
-import { Aumento } from './aumento'
 import { Historico } from './historico'
 import { Formulario } from '@/app/formulario'
 import { TextoEditavel } from '@/app/texto'
@@ -99,8 +98,7 @@ export default async function Fracao({ params, searchParams }: Props) {
       {guardado && <div className="caixa ok" role="status">Alterações guardadas.</div>}
       {!c && <div className="caixa">Esta fração está vaga.</div>}
 
-      <Aumento l={linha} ks={ks} dia={dia} />
-      <AFazer uid={u.id} abertas={linha.abertas} total={eventos.length} dia={dia} />
+      <AFazer l={linha} ks={ks} total={eventos.length} dia={dia} />
       <Historico u={u} c={linha.c} ks={ks} eventos={eventos} dia={dia} />
 
       {futuro && <section className="parte"><h2>Entra a {dataCurta(futuro.inicio)}: {futuro.inquilino}</h2>

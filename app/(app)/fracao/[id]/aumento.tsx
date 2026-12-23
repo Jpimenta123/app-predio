@@ -15,16 +15,16 @@ export function Aumento({ l, ks, dia }: { l: Linha; ks: Coeficiente[]; dia: stri
   const { u, c, prox: a, sit, motivo } = l
   if (!c) return null
   if (!a) return (
-    <section className="parte" id="aumento"><h2>Próximo aumento</h2>
-      <p className="suave">{motivo}. {motivo.startsWith('Falta o coeficiente') && <Link href={`/aumentos?ano=${motivo.match(/\d{4}/)?.[0] ?? anoDosAumentos(dia)}`}>Preencher coeficiente</Link>}</p></section>
+    <div className="aumento" id="aumento"><h3>Próximo aumento</h3>
+      <p className="suave">{motivo}. {motivo.startsWith('Falta o coeficiente') && <Link href={`/aumentos?ano=${motivo.match(/\d{4}/)?.[0] ?? anoDosAumentos(dia)}`}>Preencher coeficiente</Link>}</p></div>
   )
   const ano = Number(a.inicio.slice(0, 4)), k = ks.find(x => x.ano === ano), falta = faltaNaCarta(u, c, k), r = a.renda
   const etiqueta = sit.cor && <span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span>
   const carta = `/cartas?ano=${ano}&c=${c.id}&de=${u.id}`
 
   return (
-    <section className="parte" id="aumento">
-      <h2>Aumento de {ano} {etiqueta}</h2>
+    <div className="aumento" id="aumento">
+      <h3>Aumento de {ano} {etiqueta}</h3>
       <p className="mudanca">€ {euros(a.base.valor)} <span aria-label="passa a">→</span> <b>€ {euros(a.valor)}</b> <span className="suave">a partir de {dataCurta(a.inicio)}</span></p>
       <ol className="passos">
         <Passo n={1} nome="Coeficiente" estado="feito">{coefTexto(a.coeficiente)} ({percentagem(a.coeficiente)})</Passo>
@@ -55,6 +55,6 @@ export function Aumento({ l, ks, dia }: { l: Linha; ks: Coeficiente[]; dia: stri
               : <span className="suave">Conta a partir de {dataCurta(r.inicio)}.</span>}
         </Passo>
       </ol>
-    </section>
+    </div>
   )
 }
