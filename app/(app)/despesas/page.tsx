@@ -1,19 +1,19 @@
 import Link from 'next/link'
 import { apagarDespesa, editarDespesa } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
-import { lerDespesas, lerUnidades } from '@/lib/bd'
+import { lerDespesas, lerImpostos, lerUnidades } from '@/lib/bd'
 import { MAX_ANEXO, PREDIO } from '@/lib/despesas'
 import { lugar } from '@/lib/planta'
 import { dataCurta, euros, hoje } from '@/lib/rendas'
+import { anosDasContas, CabecalhoContas } from '../contas/cabecalho'
 import { Novas } from './novas'
 
 export default async function Despesas({ searchParams }: { searchParams: Promise<{ ano?: string; editar?: string }> }) {
-  const [{ ano: pedido, editar }, todas, us] = await Promise.all([searchParams, lerDespesas(), lerUnidades()])
+  const [{ ano: pedido, editar }, todas, us, impostos] = await Promise.all([searchParams, lerDespesas(), lerUnidades(), lerImpostos()])
   const dia = hoje(), atual = Number(dia.slice(0, 4))
-  const ano = /^20\d{2}$/.test(pedido ?? '') ? Number(pedido) : atual
+  const { ano, anos } = anosDasContas(pedido, atual, todas, impostos)
   const soma = (ds: typeof todas) => ds.reduce((s, d) => s + Math.round(d.valor * 100), 0) / 100
   const doAno = (a: number) => todas.filter(d => d.data.startsWith(`${a}-`))
-  const anos = [...new Set([atual, ano, ...todas.map(d => Number(d.data.slice(0, 4)))])].sort((a, b) => b - a)
   const linhas = doAno(ano)
   const andares = us.flatMap(u => { const l = lugar(u.nome); return l.zona === 'andar' ? [l.andar] : [] })
   const lugares = [PREDIO, ...[...new Set(andares)].sort((a, b) => b - a).map(n => `${n}º andar`), ...us.map(u => u.nome)]
@@ -21,9 +21,7 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <div className="cab"><h1>Despesas de {ano}</h1></div>
-      <nav className="anos" aria-label="Anos">{anos.map(a => (
-        <Link key={a} href={`/despesas?ano=${a}`} aria-current={a === ano ? 'page' : undefined}><b>{a}</b><span>€ {euros(soma(doAno(a)))}</span></Link>))}</nav>
+      <CabecalhoContas seccao="/despesas" ano={ano} anos={anos} valor={a => `€ ${euros(soma(doAno(a)))}`} />
 
       <Novas lugares={lugares} dia={dia} marcas={todas.flatMap(d => d.anexo ?? [])} chaves={todas.map(d => `${d.data}|${d.valor}|${d.descricao.toLowerCase()}`)} />
 

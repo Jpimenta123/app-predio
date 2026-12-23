@@ -8,9 +8,9 @@ import { ComecouAPagar } from '../pagamento'
 import { Ano } from './ano'
 import { Coeficiente } from './coeficiente'
 
-export default async function Aumentos({ searchParams }: { searchParams: Promise<{ ano?: string }> }) {
+export default async function Aumentos({ searchParams }: { searchParams: Promise<{ ano?: string; f?: string }> }) {
   const dia = hoje(), atual = Number(dia.slice(0, 4))
-  const pedido = Number((await searchParams).ano)
+  const { ano: anoPedido, f: aberta } = await searchParams, pedido = Number(anoPedido)
   // O coeficiente do ano seguinte sai em setembro ou outubro.
   const ano = pedido >= 2000 && pedido <= 2100 ? pedido : Number(dia.slice(5, 7)) >= 9 ? atual + 1 : atual
   const { linhas, k } = await lerAumentos(ano)
@@ -46,7 +46,7 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
         <div className="rolar cima-4"><table>
           <thead><tr><th /><th>Fração</th><th className="n">Renda atual</th><th className="n">Nova renda</th><th>Em vigor em</th><th>Receber até</th><th>3. Depois de enviar</th></tr></thead>
           <tbody>{pintadas.map(({ u, c, a, falta, sit }) => (
-            <tr key={c.id} className={sit.cor}>
+            <tr key={c.id} id={`f${u.id}`} className={`${sit.cor} ${String(u.id) === aberta ? 'aberta' : ''}`}>
               <td>{a.tipo === 'previsto' && !falta.length && <input form="cartas" type="checkbox" name="c" value={c.id} aria-label={`Escolher ${u.nome}`} defaultChecked={a.limite >= dia && a.limite <= somarDias(dia, 45)} />}</td>
               <td className="titulo"><Link href={`/fracao/${u.id}`}><b>{u.nome}</b></Link><div className="suave peq">{c.inquilino}</div></td>
               {a.tipo === 'nao' ? <td colSpan={5} className="suave bloco">{a.motivo}</td> : <>
