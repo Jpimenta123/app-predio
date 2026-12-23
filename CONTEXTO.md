@@ -1,6 +1,6 @@
 # Contexto do projeto
 
-Resumo para retomar o trabalho, por uma pessoa ou pelo Claude. Atualizado a 22/12/2026.
+Resumo para retomar o trabalho, por uma pessoa ou pelo Claude. Atualizado a 23/12/2026. A forma de trabalhar e as decisões sobre o desenho da app estão em `CLAUDE.md`.
 Não contém palavras-passe nem dados de inquilinos, e deve continuar assim.
 
 ## O que é
@@ -14,7 +14,7 @@ A dona do prédio não é programadora. Falar com ela em português de Portugal,
 | O quê | Onde |
 |---|---|
 | Site | https://app-predio-sepia.vercel.app (`app-predio.vercel.app` é de outra pessoa) |
-| Código | https://github.com/Jpimenta123/app-predio (privado); um push para `main` publica sozinho |
+| Código | https://github.com/Jpimenta123/app-predio (a 23/12/2026 ainda está **público** e devia ser privado; só a conta `Jpimenta123` o pode mudar); um push para `main` publica sozinho |
 | Base de dados | Neon Postgres `neon-cerulean-ladder`, em Frankfurt, ligada pelo Vercel |
 | Alojamento | Vercel, região `fra1` (`vercel.json`) |
 
@@ -89,7 +89,8 @@ No desenho do Prédio, uma fração ocupada, sem nada por fazer e sem saída mar
 - A cópia de segurança leva as despesas, os impostos, as tarefas e as queixas, mas não os ficheiros. Repor uma cópia não apaga os anexos.
 
 **Tarefas, queixas e obras**
-- Tarefas e queixas estão na tabela `ocorrencias`, ligadas à fração pelo nome (`onde`), como as despesas. As abertas aparecem em "A tratar".
+- Tarefas e queixas estão na tabela `ocorrencias`, ligadas à fração pelo nome (`onde`), como as despesas. As abertas aparecem em "A fazer", na página da fração, e contam na etiqueta do desenho ("1 por resolver"). As resolvidas ficam no histórico.
+- Ainda não dá para editar o texto de uma tarefa ou queixa: só marcar como resolvida, reabrir ou apagar.
 - Uma obra com custo é uma despesa com `onde` igual ao nome da fração: regista-se uma vez e aparece na fração e em Contas.
 
 **Impostos**
@@ -125,4 +126,4 @@ O git global deste computador tem `http.sslVerify=false`; neste repositório est
 
 ## Ideias por fazer
 
-Cópias de segurança automáticas (com anexos), recuperar rendas apagadas, lembretes por email, registo dos pagamentos mensais, marcar várias cartas de uma vez, guardar a carta tal como foi enviada, base de dados separada para as versões de teste do Vercel.
+Cópias de segurança automáticas (com anexos), recuperar rendas apagadas, lembretes por email, registo dos pagamentos mensais, editar uma tarefa ou queixa, guardar a carta tal como foi enviada, base de dados separada para as versões de teste do Vercel.

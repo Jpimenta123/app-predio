@@ -21,13 +21,13 @@ As tabelas são criadas sozinhas na primeira visita.
 
 ## Todos os anos
 
-1. Em outubro, abrir "Aumentos e cartas" e procurar o coeficiente do ano seguinte.
+1. Em outubro, no Prédio, carregar em "Coeficiente e várias cartas" e procurar o coeficiente do ano seguinte.
 2. Confirmar os dados do Diário da República e guardar.
 3. Descarregar as cartas, assinar e enviar registadas com aviso de receção.
-4. Marcar cada uma como enviada, com a data verdadeira.
-5. Quando o inquilino pagar a nova renda, carregar em "Começou a pagar" e escolher o mês. Só então passa a ser a renda atual.
+4. Marcar as cartas como enviadas, com a data verdadeira. Pode ser aí, várias de uma vez, ou na página de cada fração.
+5. Quando o inquilino pagar a nova renda, abrir a fração, abrir o aumento em "A fazer", carregar em "Começou a pagar" e escolher o mês. Só então passa a ser a renda atual.
 
-O contexto completo do projeto está em [CONTEXTO.md](CONTEXTO.md).
+O contexto completo do projeto está em [CONTEXTO.md](CONTEXTO.md), e a forma de trabalhar com o Claude em [CLAUDE.md](CLAUDE.md).
 
 ## Testes
 
