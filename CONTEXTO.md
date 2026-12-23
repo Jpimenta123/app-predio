@@ -31,7 +31,8 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 - **Prédio** (`/`): "A tratar" (só o que é do prédio todo: impostos e coeficiente; o de cada fração está na etiqueta e na página dela), totais e o desenho do prédio com as frações. O endereço antigo `/rendas` vem para aqui.
 - **Fração** (`/fracao/[id]`): tudo sobre essa fração. "A fazer" é uma lista curta (aumento em curso, coeficiente em falta, tarefas e queixas) e cada linha abre a sua página: `/fracao/[id]/aumento`, com os três passos (coeficiente, carta, pagamento), ou `/fracao/[id]/tarefa/[oid]`. Um só botão, "Criar nova", para tarefas, queixas, obras e rendas. Depois vem o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
 - **Coeficiente e cartas** (`/aumentos?ano=`): tab do menu. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
-- **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
+- **Cartas** (`/cartas`): as cartas escolhidas, para ver, imprimir ou descarregar em Word. Abre-se a partir de "Coeficiente e cartas" ou do aumento de uma fração.
+- **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026, com o lucro (ou prejuízo) do ano. É uma estimativa, porque o site não regista pagamentos mensais. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP. Linha do tempo como a da fração (`acontecimento.tsx`), da mais recente para a mais antiga; "Nova despesa" e "Total por andar" estão recolhidos.
 - **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos. Também em linha do tempo, pela data limite; "Novo imposto" e "Prazos habituais" estão recolhidos.
 - **Definições** (`/definicoes`): dados do senhorio e cópia de segurança. O link está ao lado de "Sair".
@@ -49,7 +50,10 @@ Cada informação e cada ação tem um só sítio, e o que é de uma fração es
 - `lib/resumo.ts`, `lib/lote.ts`: juntam os dados para as páginas.
 - `lib/carta.ts`, `lib/coeficiente.ts`: texto e Word da carta; procura do coeficiente na net.
 - `lib/planta.ts`: lugar de cada fração no desenho, a partir do nome ("2º Dto", "Garagem 1").
+- `app/(app)/acontecimento.tsx`: a linha das linhas do tempo, usada no histórico da fração, nas despesas e nos impostos.
+- `app/(app)/menu.tsx`: as tabs e as páginas que pertencem a cada uma.
 - `app/acoes.ts`: tudo o que grava dados. Todas as ações confirmam a sessão.
+- `lib/sessao.ts`, `lib/entrada.ts`, `proxy.ts`: a entrada no site. A sessão dura 30 dias, e mudar a palavra-passe termina as que estão abertas.
 - `app/(app)/despesas/ler.ts`: abre ZIP, PDF, fotografias, Excel e CSV no browser.
 
 ## Regras importantes
@@ -107,7 +111,7 @@ No desenho do Prédio, uma fração ocupada, sem nada por fazer e sem saída mar
 
 ```
 npm run dev         # http://localhost:3000, com dados em dados/bd
-npm test            # 26 testes
+npm test            # 26 testes; o das cartas originais só corre onde existir dados/cartas-originais.json
 npm run typecheck
 npm run build
 ```
@@ -115,7 +119,12 @@ npm run build
 Para testar sem tocar nos dados, usar outra pasta de base de dados: `BD_LOCAL=<pasta> npx next start -p 3001`.
 Depois do push, confirmar que o site mudou e que as páginas sem sessão vão para `/login`.
 
-O git global deste computador tem `http.sslVerify=false`; neste repositório está ligado (`true`) e deve ficar assim.
+O `http.sslVerify` do git não está definido neste computador, por isso vale o normal (ligado). Não o desligar.
+
+## Por tratar no GitHub
+
+- Tornar o repositório privado (ver "Onde está").
+- Apagar as branches `estilo-minimalista` e `historico-apartamento`, que já estão no `main`.
 
 ## Por confirmar com a dona
 

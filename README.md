@@ -1,6 +1,6 @@
 # Gestão do prédio
 
-Site privado para gerir frações, inquilinos, rendas e as cartas anuais de atualização da renda.
+Site privado para gerir frações, inquilinos, rendas, cartas anuais de atualização da renda, obras e queixas, despesas e impostos.
 
 ## No computador
 
@@ -26,6 +26,13 @@ As tabelas são criadas sozinhas na primeira visita.
 3. Descarregar as cartas, assinar e enviar registadas com aviso de receção.
 4. Marcar as cartas como enviadas, com a data verdadeira. Pode ser aí, várias de uma vez, ou na página de cada fração.
 5. Quando o inquilino pagar a nova renda, abrir a fração, abrir o aumento em "A fazer", carregar em "Começou a pagar" e escolher o mês. Só então passa a ser a renda atual.
+
+## Durante o ano
+
+- **Tarefas, queixas e obras:** abrir a fração no desenho e carregar em "Criar nova".
+- **Despesas:** em Contas > Despesas, carregar em "Nova despesa" e escolher as faturas, ou escrever à mão.
+- **Impostos:** em Contas > Impostos, carregar em "Novo imposto". Depois de pagar, abrir o imposto e carregar em "Já paguei".
+- **Cópia de segurança:** em Definições. Não leva os ficheiros anexos.
 
 O contexto completo do projeto está em [CONTEXTO.md](CONTEXTO.md), e a forma de trabalhar com o Claude em [CLAUDE.md](CLAUDE.md).
 
