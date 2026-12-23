@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { lerAumentos } from '@/lib/lote'
-import { anoDosAumentos, coefTexto, dataCurta, euros, hoje, percentagem, situacao, somarDias } from '@/lib/rendas'
+import { COR, anoDosAumentos, coefTexto, dataCurta, euros, hoje, percentagem, situacao, somarDias } from '@/lib/rendas'
 import { AnularEnvios } from '../anular'
 import { Ano } from './ano'
 import { Coeficiente } from './coeficiente'
@@ -49,7 +49,7 @@ export default async function Aumentos({ searchParams }: { searchParams: Promise
                 <td data-t="Em vigor em">{dataCurta(a.inicio)}</td>
                 <td data-t="Receber até">{dataCurta(a.limite)}</td>
                 <td data-t="Situação">{falta.length && a.tipo === 'previsto' ? <span className="et av">Falta: {falta.join(', ')}</span>
-                  : <span className={`et ${{ verde: 'ok', amarelo: 'av', vermelho: 'er', '': '' }[sit.cor]}`}>{sit.texto || (a.tipo === 'previsto' ? 'Por enviar' : a.renda!.data_carta ? 'Carta enviada' : 'Renda registada')}</span>}</td>
+                  : <span className={`et ${COR[sit.cor]}`}>{sit.cor ? sit.texto : a.tipo === 'previsto' ? 'Por enviar' : a.renda!.data_carta ? 'Carta enviada' : 'Renda registada'}</span>}</td>
               </>}
             </tr>))}</tbody>
         </table></div>

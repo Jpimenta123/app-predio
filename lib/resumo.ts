@@ -1,6 +1,6 @@
 import 'server-only'
 import { lerCoeficientes, lerOcorrencias, lerUnidades } from './bd'
-import { aumentoDoAno, contratoAtivo, contratoFuturo, hoje, porConfirmar, rendaEm, situacao } from './rendas'
+import { anoDosAumentos, aumentoDoAno, contratoAtivo, contratoFuturo, hoje, porConfirmar, rendaEm, situacao } from './rendas'
 
 /** Situação de hoje de cada fração, com o próximo aumento. */
 export async function lerResumo() {
@@ -12,14 +12,16 @@ export async function lerResumo() {
     const as = c ? [ano - 1, ano, ano + 1].map(x => aumentoDoAno(c, x, y => ks.find(k => k.ano === y)?.valor ?? null, dia)) : []
     const a = as.find(x => x.tipo !== 'nao' && (x.renda?.data_carta ? porConfirmar(x.renda) : x.inicio > dia))
     const prox = a && a.tipo !== 'nao' ? a : undefined
-    const sit = situacao(prox ?? { tipo: 'nao', motivo: '' }, dia)
+    const s = situacao(prox ?? { tipo: 'nao', motivo: '' }, dia), sit = s.cor === 'verde' ? { cor: '' as const, texto: '' } : s
     // Sem aumento em curso, a razão: primeiro a falta de um coeficiente, que se pode resolver.
     const razoes = as.flatMap(x => (x.tipo === 'nao' ? [x.motivo] : [])), ultimo = as.at(-1)
     const motivo = razoes.find(m => m.startsWith('Falta o coeficiente')) ?? (ultimo?.tipo === 'enviado' ? `O aumento de ${ano + 1} já está a ser pago` : razoes.at(-1)) ?? ''
     const abertas = ocorrencias.filter(o => o.onde === u.nome && !o.resolvida_em)
-    // Ocupada, sem nada para fazer agora e sem saída marcada. Não quer dizer que a renda do mês foi paga.
-    const emOrdem = !!c && !c.fim && !sit.cor && !abertas.length
-    return { u, c, sit, motivo, abertas, emOrdem, confirmar: prox?.tipo === 'enviado' && !!sit.cor, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox, urgente: prox?.tipo === 'previsto' && !!sit.cor }
+    // Antes de setembro, o coeficiente do ano seguinte ainda não saiu: não é uma falta.
+    const faltaCoef = !prox && as.some((x, i) => x.tipo === 'nao' && x.motivo.startsWith('Falta o coeficiente') && ano - 1 + i <= anoDosAumentos(dia))
+    // Ocupada, sem nada por fazer, mesmo que sem pressa, e sem saída marcada. Não quer dizer que a renda do mês foi paga.
+    const emOrdem = !!c && !c.fim && !sit.texto && !faltaCoef && !abertas.length
+    return { u, c, sit, motivo, faltaCoef, abertas, emOrdem, futuro: contratoFuturo(u, dia), atual: c && rendaEm(c, dia), prox }
   })
   return {
     dia, linhas, ks, ocorrencias,

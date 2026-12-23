@@ -28,7 +28,7 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ## Páginas
 
-- **Prédio** (`/`): "A tratar" (cada aviso abre o sítio onde se resolve), totais, coeficiente do ano e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
+- **Prédio** (`/`): "A tratar" (tudo o que falta fazer, com ou sem pressa, o mais urgente primeiro; cada aviso abre o sítio onde se resolve), totais, coeficiente do ano e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
 - **Fração** (`/fracao/[id]`): tudo sobre essa fração. "A fazer" junta o aumento em curso em três passos (coeficiente, carta, pagamento), as tarefas e queixas por resolver e os botões para acrescentar tarefas, obras e rendas. Depois vem o histórico com todos os inquilinos, numa linha do tempo vertical: uma linha curta por acontecimento, que abre com os detalhes e os botões. A carta e o pagamento ficam dentro da renda a que dizem respeito. No fundo, contrato, notas e novo inquilino.
 - **Coeficiente e várias cartas** (`/aumentos?ano=`): abre-se a partir do Prédio. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
 - **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
@@ -73,7 +73,7 @@ Cada informação e cada ação tem um só sítio, e o que é de uma fração es
 | Vermelho | Já não chega a tempo | A partir do dia 9 |
 | Verde | – | Pagamento confirmado |
 
-No Prédio (desenho e lista), uma fração ocupada, sem avisos e sem saída marcada leva moldura verde e "Tudo em ordem" (`emOrdem` em `lib/resumo.ts`). Não quer dizer que a renda do mês foi paga, porque o site não regista pagamentos mensais.
+No Prédio (desenho e lista), uma fração ocupada, sem nada por fazer e sem saída marcada leva moldura verde e "Tudo em ordem" (`emOrdem` em `lib/resumo.ts`). Uma carta por enviar, um pagamento por confirmar, um coeficiente em falta ou uma tarefa ou queixa aberta contam como por fazer: a etiqueta diz qual é e só ganha cor quando o prazo se aproxima. Não quer dizer que a renda do mês foi paga, porque o site não regista pagamentos mensais.
 
 **Estilo** (`app/globals.css`)
 - Minimalismo funcional: azul é "podes clicar"; verde, amarelo e vermelho são só para estados; o resto é neutro.

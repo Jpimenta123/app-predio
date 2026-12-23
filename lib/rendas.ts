@@ -185,22 +185,25 @@ export function aumentoDoAno(c: Contrato, ano: number, coefDe: (ano: number) => 
 }
 
 export type Situacao = { cor: '' | 'verde' | 'amarelo' | 'vermelho'; texto: string }
+/** Classe da etiqueta de cada cor. */
+export const COR = { verde: 'ok', amarelo: 'av', vermelho: 'er', '': '' }
 
 /**
  * Cor de um aumento na data `dia`.
  * Carta por enviar: amarelo a 45 dias do limite, vermelho se já não chega a tempo.
  * Carta enviada: amarelo desde o mês anterior ao aumento (quando se paga a primeira renda nova),
  * vermelho depois do dia 8 do mês do aumento.
+ * Sem cor mas com texto: falta fazer, ainda sem pressa.
  */
 export function situacao(a: Aumento, dia: string): Situacao {
   if (a.tipo === 'nao') return { cor: '', texto: '' }
   if (a.tipo === 'previsto') {
     if (a.inicio !== a.habitual) return { cor: 'vermelho', texto: 'Prazo da carta passou' }
-    return a.limite <= somarDias(dia, 45) ? { cor: 'amarelo', texto: 'Enviar carta' } : { cor: '', texto: '' }
+    return a.limite <= somarDias(dia, 45) ? { cor: 'amarelo', texto: 'Enviar carta' } : { cor: '', texto: 'Enviar carta' }
   }
   if (a.renda?.pago_desde) return { cor: 'verde', texto: 'Já paga' }
   if (!a.renda || !porConfirmar(a.renda)) return { cor: '', texto: '' }
   const mes = a.inicio.slice(0, 8)
   if (dia > `${mes}08`) return { cor: 'vermelho', texto: 'Pagamento em atraso' }
-  return dia.slice(0, 7) >= somarDias(`${mes}01`, -1).slice(0, 7) ? { cor: 'amarelo', texto: 'Pagamento por confirmar' } : { cor: '', texto: '' }
+  return dia.slice(0, 7) >= somarDias(`${mes}01`, -1).slice(0, 7) ? { cor: 'amarelo', texto: 'Pagamento por confirmar' } : { cor: '', texto: 'Pagamento por confirmar' }
 }

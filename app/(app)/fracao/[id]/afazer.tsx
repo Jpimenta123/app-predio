@@ -8,7 +8,7 @@ import { Aumento } from './aumento'
 
 /** O que falta tratar: o aumento em curso, tarefas e queixas. Também é aqui que se acrescenta tudo. O que fica feito passa ao histórico. */
 export function AFazer({ l, ks, total, dia }: { l: Linha; ks: Coeficiente[]; total: number; dia: string }) {
-  const { u, c, abertas } = l, nada = !abertas.length && !l.prox && !l.motivo.startsWith('Falta')
+  const { u, c, abertas } = l, nada = !abertas.length && !l.sit.texto && !l.faltaCoef
   return (
     <section className="parte" id="a-fazer"><h2>A fazer</h2>
       <div className="acoes cima-3">

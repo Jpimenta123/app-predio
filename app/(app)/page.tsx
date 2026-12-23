@@ -4,7 +4,7 @@ import { Troca } from './troca'
 import { lerImpostos } from '@/lib/bd'
 import { situacaoImposto, type Imposto } from '@/lib/impostos'
 import { lugar } from '@/lib/planta'
-import { anoDosAumentos, coefTexto, dataCurta, euros, percentagem, type Coeficiente } from '@/lib/rendas'
+import { anoDosAumentos, COR, coefTexto, dataCurta, euros, percentagem, type Coeficiente } from '@/lib/rendas'
 import { lerResumo, type Linha } from '@/lib/resumo'
 
 function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
@@ -20,28 +20,28 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
         {l.futuro && <span className="et">Entra {l.futuro.inquilino} a {dataCurta(l.futuro.inicio)}</span>}
         {l.emOrdem && <span className="et ok">Tudo em ordem</span>}
         {l.abertas.length > 0 && <span className="et">{l.abertas.length} por resolver</span>}
-        {l.sit.cor && <span className={`et ${l.sit.cor === 'vermelho' ? 'er' : 'av'}`}>{l.sit.texto}</span>}
+        {l.sit.texto && <span className={`et ${COR[l.sit.cor]}`}>{l.sit.texto}{!l.sit.cor && l.prox?.tipo === 'previsto' && ` até ${dataCurta(l.prox.limite)}`}</span>}
+        {l.faltaCoef && <span className="et av">Falta o coeficiente</span>}
       </span>
     </Link>
   )
 }
 
-/** O que há para fazer, com o mais urgente primeiro. Cada aviso abre a linha onde se resolve. */
+/** O que há para fazer, com o mais urgente primeiro e, dentro da mesma cor, o prazo mais próximo. Cada aviso abre a linha onde se resolve. */
 function avisos(linhas: Linha[], impostos: Imposto[], ano: number, k: Coeficiente | undefined, dia: string) {
-  const aumento = (l: Linha) => `/fracao/${l.u.id}#aumento`
   const ordem = ['vermelho', 'amarelo', '']
   const passou = (cor: string, texto: string) => (cor === 'vermelho' ? `${texto} ` : '')
   return [
-    ...linhas.filter(l => l.confirmar).map(l => ({ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: aumento(l),
-      texto: `${passou(l.sit.cor, 'Pagamento em atraso.')}Já paga a nova renda de € ${euros(l.prox!.valor)}?` })),
-    ...linhas.filter(l => l.urgente).map(l => ({ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: aumento(l),
-      texto: `${passou(l.sit.cor, 'O prazo habitual passou.')}Carta tem de chegar até ${dataCurta(l.prox!.limite)}` })),
+    ...linhas.flatMap(l => (!l.prox || !l.sit.texto ? [] : [{ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: `/fracao/${l.u.id}#aumento`,
+      ...(l.prox.tipo === 'previsto'
+        ? { ate: l.prox.limite, texto: `${passou(l.sit.cor, 'O prazo habitual passou.')}Enviar carta: tem de chegar até ${dataCurta(l.prox.limite)}` }
+        : { ate: l.prox.inicio, texto: l.sit.cor ? `${passou(l.sit.cor, 'Pagamento em atraso.')}Já paga a nova renda de € ${euros(l.prox.valor)}?` : `Confirmar se paga € ${euros(l.prox.valor)} a partir de ${dataCurta(l.prox.inicio)}` }) }])),
     ...impostos.map(i => ({ i, cor: situacaoImposto(i, dia).cor })).filter(x => x.cor === 'amarelo' || x.cor === 'vermelho').map(({ i, cor }) => ({
-      chave: `i${i.id}`, cor, nome: i.tipo === 'Outro' && i.descricao ? i.descricao : `${i.tipo} de ${i.ano}`, para: `/impostos?ano=${i.prazo.slice(0, 4)}&i=${i.id}#i${i.id}`,
+      chave: `i${i.id}`, cor, ate: i.prazo, nome: i.tipo === 'Outro' && i.descricao ? i.descricao : `${i.tipo} de ${i.ano}`, para: `/impostos?ano=${i.prazo.slice(0, 4)}&i=${i.id}#i${i.id}`,
       texto: `${passou(cor, 'O prazo passou.')}€ ${euros(i.valor)} até ${dataCurta(i.prazo)}` })),
-    ...(k ? [] : [{ chave: 'k', cor: 'amarelo', nome: `Coeficiente de ${ano}`, para: `/aumentos?ano=${ano}`, texto: 'Falta para calcular os aumentos e fazer as cartas' }]),
-    ...linhas.flatMap(l => l.abertas.map(o => ({ chave: `o${o.id}`, cor: '', nome: l.u.nome, para: `/fracao/${l.u.id}#a-fazer`, texto: `${o.tipo}: ${o.texto}` }))),
-  ].sort((a, b) => ordem.indexOf(a.cor) - ordem.indexOf(b.cor))
+    ...(k ? [] : [{ chave: 'k', cor: 'amarelo', ate: '', nome: `Coeficiente de ${ano}`, para: `/aumentos?ano=${ano}`, texto: 'Falta para calcular os aumentos e fazer as cartas' }]),
+    ...linhas.flatMap(l => l.abertas.map(o => ({ chave: `o${o.id}`, cor: '', ate: '', nome: l.u.nome, para: `/fracao/${l.u.id}#a-fazer`, texto: `${o.tipo}: ${o.texto}` }))),
+  ].sort((a, b) => ordem.indexOf(a.cor) - ordem.indexOf(b.cor) || a.ate.localeCompare(b.ate))
 }
 
 function Desenho({ linhas }: { linhas: Linha[] }) {
@@ -82,7 +82,7 @@ export default async function Predio({ searchParams }: { searchParams: Promise<{
       <section className="tratar"><h2>A tratar</h2>
         {tratar.length ? <ul>{tratar.map(t => (
           <li key={t.chave} className={t.cor}><Link href={t.para}><b>{t.nome}</b><span>{t.texto}</span></Link></li>))}</ul>
-          : <p><span className="et ok">Tudo em ordem</span> <span className="suave">Não há nada para tratar agora.</span></p>}
+          : <p><span className="et ok">Tudo em ordem</span> <span className="suave">Não há nada para tratar.</span></p>}
       </section>
       <div className="barra">
         <div className="totais">

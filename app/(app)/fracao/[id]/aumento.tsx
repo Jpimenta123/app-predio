@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { apagarRenda, marcarEnviada } from '@/app/acoes'
 import { Formulario } from '@/app/formulario'
 import { faltaNaCarta } from '@/lib/carta'
-import { anoDosAumentos, coefTexto, dataCurta, euros, percentagem, porConfirmar, type Coeficiente } from '@/lib/rendas'
+import { anoDosAumentos, COR, coefTexto, dataCurta, euros, percentagem, porConfirmar, type Coeficiente } from '@/lib/rendas'
 import type { Linha } from '@/lib/resumo'
 import { ComecouAPagar } from '../../pagamento'
 
@@ -19,7 +19,7 @@ export function Aumento({ l, ks, dia }: { l: Linha; ks: Coeficiente[]; dia: stri
       <p className="suave">{motivo}. {motivo.startsWith('Falta o coeficiente') && <Link href={`/aumentos?ano=${motivo.match(/\d{4}/)?.[0] ?? anoDosAumentos(dia)}`}>Preencher coeficiente</Link>}</p></div>
   )
   const ano = Number(a.inicio.slice(0, 4)), k = ks.find(x => x.ano === ano), falta = faltaNaCarta(u, c, k), r = a.renda
-  const etiqueta = sit.cor && <span className={`et ${sit.cor === 'vermelho' ? 'er' : 'av'}`}>{sit.texto}</span>
+  const etiqueta = sit.texto && <span className={`et ${COR[sit.cor]}`}>{sit.texto}</span>
   const carta = `/cartas?ano=${ano}&c=${c.id}&de=${u.id}`
 
   return (

@@ -125,6 +125,7 @@ test('cores dos prazos', () => {
   // Aumento a 1 de abril: a carta tem de chegar até 2 de março.
   const porEnviar = contrato([['2026-04-01', 100]])
   assert.equal(cor(porEnviar, '2027-01-15'), '')
+  assert.equal(situacao(aumentoDoAno(porEnviar, 2027, () => 1.0256, '2027-01-15'), '2027-01-15').texto, 'Enviar carta') // sem pressa, mas por fazer
   assert.equal(cor(porEnviar, '2027-01-16'), 'amarelo')
   assert.equal(cor(porEnviar, '2027-03-02'), 'amarelo')
   assert.equal(cor(porEnviar, '2027-03-03'), 'vermelho')
@@ -132,6 +133,7 @@ test('cores dos prazos', () => {
   assert.equal(cor(enviada, '2027-04-20'), '') // posta à mão, sem carta
   enviada.rendas[1].data_carta = '2027-02-01'
   assert.equal(cor(enviada, '2027-02-28'), '')
+  assert.equal(situacao(aumentoDoAno(enviada, 2027, () => 1.0256, '2027-02-28'), '2027-02-28').texto, 'Pagamento por confirmar')
   assert.equal(cor(enviada, '2027-03-01'), 'amarelo')
   assert.equal(cor(enviada, '2027-04-08'), 'amarelo')
   assert.equal(cor(enviada, '2027-04-09'), 'vermelho')
