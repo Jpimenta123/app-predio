@@ -21,7 +21,7 @@ Foram pedidas depois de ver a app a funcionar. Não voltar atrás sem perguntar.
 - **Cada coisa num só sítio.** O menu tem só Prédio e Contas; Definições está ao lado de "Sair".
 - **Prédio:** só o desenho, sem modo lista. "A tratar" mostra apenas o que é do prédio todo (impostos e coeficiente). O que é de um apartamento vê-se na etiqueta dele e na sua página. Nos totais ficam só as rendas por mês e as frações vagas.
 - **"Tudo em ordem"** só aparece quando não há mesmo nada por fazer no apartamento, nem sequer sem pressa.
-- **Apartamento:** primeiro "A fazer", depois o histórico, e no fundo os dados do contrato, as notas e o novo inquilino.
+- **Apartamento:** primeiro "A fazer", depois o histórico, cada um no seu cartão, e no fundo os dados do contrato, as notas e o novo inquilino.
 - **"A fazer"** é uma lista de linhas curtas, com títulos pequenos. Carregar numa linha abre a página dessa tarefa; os passos e os formulários ficam lá e não na lista. O aumento da renda é um afazer como os outros.
 - **"Criar nova"** é o único botão para acrescentar, logo abaixo do título "A fazer". Só depois se escolhe: tarefa, queixa, obra ou despesa, ou renda.
 - **Histórico:** uma linha do tempo vertical e compacta, sem filtros, sempre com tudo. Cada acontecimento é um título breve que abre para mostrar os detalhes e os botões.
