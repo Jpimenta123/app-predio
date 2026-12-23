@@ -28,21 +28,22 @@ Next.js 16 (App Router, server actions, `proxy.ts` em vez de middleware), React 
 
 ## Páginas
 
-- **Prédio** (`/`): "A tratar" (cada aviso abre a linha onde se resolve), totais e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
-- **Fração** (`/fracao/[id]`): dados, histórico, novo inquilino. Morada e notas editam-se no próprio sítio.
-- **Aumentos e cartas** (`/aumentos?ano=`): coeficiente, cartas, envio, "Começou a pagar" e anular envios. É o único sítio destas ações.
+- **Prédio** (`/`): "A tratar" (cada aviso abre o sítio onde se resolve), totais, coeficiente do ano e as frações em desenho ou em lista (`/?ver=lista`). O endereço antigo `/rendas` vai para a lista.
+- **Fração** (`/fracao/[id]`): tudo sobre essa fração. O aumento em curso em três passos (coeficiente, carta, pagamento), tarefas e queixas por resolver, e o histórico (`?ver=rendas|obras|queixas`) com todos os inquilinos. No fundo, contrato, notas e novo inquilino.
+- **Coeficiente e várias cartas** (`/aumentos?ano=`): abre-se a partir do Prédio. Só o que é comum a todas as frações: coeficiente, cartas em grupo, marcar várias como enviadas e anular um envio em grupo.
 - **Contas** (`/contas?ano=`): rendas menos despesas e impostos pagos, só a partir de 2026. Despesas e Impostos são secções desta tab e partilham o ano (`contas/cabecalho.tsx`).
 - **Despesas** (`/despesas?ano=`): despesas por ano, com anexos e leitura de ZIP.
 - **Impostos** (`/impostos?ano=`): IMI, IRS, AIMI, Selo e outros, com prazos, pagamentos e anexos.
 - **Definições** (`/definicoes`): dados do senhorio e cópia de segurança. O link está ao lado de "Sair".
 
-Cada informação e cada ação tem um só sítio: não repetir totais nem formulários noutras páginas.
+Cada informação e cada ação tem um só sítio, e o que é de uma fração está na página dela: não repetir totais nem formulários noutras páginas.
 
 ## Ficheiros principais
 
 - `lib/rendas.ts`: regras das rendas, prazos e cores. Sem base de dados, para se poder testar.
 - `lib/despesas.ts`: leitura de valores, datas, código QR, tabelas e andar. Também sem base de dados.
 - `lib/impostos.ts`: prestações do IMI, prazos, cores e rendas do ano.
+- `lib/historico.ts`: junta rendas, cartas, obras, tarefas e queixas de uma fração por data. Sem base de dados.
 - `lib/bd.ts`: tabelas (criadas e atualizadas sozinhas no arranque), leitura, exportar e importar.
 - `lib/balanco.ts`: contas por ano. Rendas estimadas pela renda em vigor em cada mês; despesas pela data; impostos pela data em que foram pagos (os por pagar só aparecem em nota).
 - `lib/resumo.ts`, `lib/lote.ts`: juntam os dados para as páginas.
@@ -84,7 +85,11 @@ No Prédio (desenho e lista), uma fração ocupada, sem avisos e sem saída marc
 - Nada é gravado sem a pessoa confirmar a lista. As repetidas são detetadas pela marca (SHA-256) do ficheiro.
 - `despesas.onde` guarda o **nome** da fração, porque repor uma cópia cria ids novos. Mudar o nome da fração atualiza as despesas.
 - Anexos até 4 MB, na tabela `anexos`, por causa do limite de 4,5 MB do Vercel.
-- A cópia de segurança leva as despesas e os impostos, mas não os ficheiros. Repor uma cópia não apaga os anexos.
+- A cópia de segurança leva as despesas, os impostos, as tarefas e as queixas, mas não os ficheiros. Repor uma cópia não apaga os anexos.
+
+**Tarefas, queixas e obras**
+- Tarefas e queixas estão na tabela `ocorrencias`, ligadas à fração pelo nome (`onde`), como as despesas. As abertas aparecem em "A tratar".
+- Uma obra com custo é uma despesa com `onde` igual ao nome da fração: regista-se uma vez e aparece na fração e em Contas.
 
 **Impostos**
 - Agrupam-se pelo ano em que se **pagam** (`prazo`); `ano` é aquele a que respeitam. O IMI e o IRS pagam-se no ano seguinte.
@@ -100,7 +105,7 @@ No Prédio (desenho e lista), uma fração ocupada, sem avisos e sem saída marc
 
 ```
 npm run dev         # http://localhost:3000, com dados em dados/bd
-npm test            # 21 testes
+npm test            # 25 testes
 npm run typecheck
 npm run build
 ```

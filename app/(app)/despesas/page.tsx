@@ -28,7 +28,7 @@ export default async function Despesas({ searchParams }: { searchParams: Promise
       {linhas.length ? <div className="cartao rolar"><table>
         <thead><tr><th>Data</th><th>Descrição</th><th>Andar</th><th className="n">Valor</th><th>Anexo</th><th /></tr></thead>
         <tbody>{linhas.map(d => String(d.id) === editar ? (
-          <tr key={d.id}><td colSpan={6} className="bloco">
+          <tr key={d.id} id={`d${d.id}`}><td colSpan={6} className="bloco">
             <Formulario acao={editarDespesa} botao="Guardar alterações">
               <input type="hidden" name="id" value={d.id} />
               <div className="grelha">

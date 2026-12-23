@@ -5,10 +5,11 @@ import { cartasPedidas } from '@/lib/lote'
 export default async function Cartas({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
   const p = new URLSearchParams(Object.entries(await searchParams).flatMap(([k, v]) => [v].flat().map(x => [k, x ?? ''])))
   const cartas = await cartasPedidas(p)
+  const de = Number(p.get('de'))
   return (
     <>
       <div className="so-ecra">
-        <p><Link href={`/aumentos?ano=${Number(p.get('ano')) || ''}`}>← Aumentos</Link></p>
+        <p>{de > 0 ? <Link href={`/fracao/${de}#aumento`}>← Voltar à fração</Link> : <Link href={`/aumentos?ano=${Number(p.get('ano')) || ''}`}>← Várias cartas</Link>}</p>
         <div className="cab"><h1>{cartas.length === 1 ? '1 carta' : `${cartas.length} cartas`}</h1>
           {cartas.length > 0 && <div className="acoes"><a className="botao" href={`/api/carta?${p}`}>Descarregar em Word</a><Imprimir /></div>}</div>
         {!cartas.length && <div className="caixa">Não escolheste nenhuma fração.</div>}

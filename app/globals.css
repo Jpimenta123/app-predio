@@ -26,7 +26,7 @@
     radial-gradient(circle at 0 0, #9dbde3 0 3.5px, transparent 4px), radial-gradient(circle at 100% 0, #9dbde3 0 3.5px, transparent 4px),
     radial-gradient(circle at 0 100%, #9dbde3 0 3.5px, transparent 4px), radial-gradient(circle at 100% 100%, #9dbde3 0 3.5px, transparent 4px);
 }
-/* Cor de cada situação, usada na moldura, no ponto e na legenda. */
+/* Cor de cada situação, usada na moldura e no ponto. */
 .verde { --cor: var(--ok-m) } .amarelo { --cor: var(--aviso-m) } .vermelho { --cor: var(--erro-m) }
 
 * { box-sizing: border-box }
@@ -61,7 +61,6 @@ main { max-width: 1220px; margin: auto; padding: var(--e6) var(--e5) var(--e8) }
 .et { display: inline-block; padding: 2px var(--e2); border-radius: var(--canto); font: 600 var(--t-nota) var(--familia); background: var(--cal); color: var(--acao-forte) }
 .et.av { background: var(--aviso-f); color: var(--aviso) } .et.er { background: var(--erro-f); color: var(--erro) } .et.ok { background: var(--ok-f); color: var(--ok) }
 .dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--e5); margin: 0 } .dados dt { font: 400 var(--t-nota) var(--familia); color: var(--suave) } .dados dd { margin: 0; font-weight: 600 }
-.dados .renda dd { font: 700 var(--t-titulo) var(--familia); letter-spacing: -.01em }
 .notas { white-space: pre-line }
 
 /* Tabelas: a situação lê-se na etiqueta; o que está tratado leva moldura verde. */
@@ -100,12 +99,12 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .ano { display: flex; align-items: center; gap: var(--e2) } .ano select { width: auto; margin: 0; font-weight: 600 }
 
 /* Texto que se edita no próprio sítio */
-.texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 var(--e2) } td.nota { min-width: 200px }
+.texto .notas { display: block } .texto textarea { min-width: min(240px, 100%); margin: 0 0 var(--e2) }
 
 /* Linha com os totais ou uma nota, e os botões para trocar de vista */
 .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--e4) var(--e6); margin-bottom: var(--e5) } .barra .totais { margin: 0 }
 .barra > .troca + .suave { align-self: center }
-.troca { display: flex; border: 1px solid var(--acao); border-radius: var(--canto); overflow: hidden }
+.troca { display: inline-flex; max-width: 100%; border: 1px solid var(--acao); border-radius: var(--canto); overflow: hidden }
 .troca a { display: flex; align-items: center; min-height: var(--alvo); padding: var(--e2) var(--e4); font-weight: 600; text-decoration: none } .troca a + a { border-left: 1px solid var(--acao) }
 .troca a:hover { background: var(--cal) } .troca a[aria-current] { background: var(--acao); color: #fff } .troca a:focus-visible { outline-offset: -5px } .troca a[aria-current]:focus-visible { outline-color: #fff }
 
@@ -120,6 +119,21 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .contas { max-width: 480px } .contas dl { margin: 0 0 var(--e4) } .contas dl div { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0 } .contas dt { color: var(--suave) } .contas dd { margin: 0; white-space: nowrap }
 .contas .saldo { border-top: 1px solid var(--tinta) } .contas .saldo dt, .contas .saldo dd { font: 700 var(--t-seccao) var(--familia); color: var(--tinta) } .contas .saldo .neg { color: var(--erro) }
 .contas p { font: 400 var(--t-nota) var(--familia); color: var(--suave) }
+
+.coeficiente { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e4); margin-bottom: var(--e5) }
+
+/* Página de uma fração */
+.valor { font: 700 var(--t-valor) var(--familia); letter-spacing: -.02em; margin-right: var(--e3) }
+.parte { margin-bottom: var(--e7); scroll-margin-top: var(--e5) } .mudanca { font: 400 var(--t-destaque) var(--familia) }
+.passos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha) }
+.passos li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--e2) var(--e4); padding: var(--e4) 0; border-bottom: 1px solid var(--linha) }
+.passos li > b { display: flex; gap: var(--e2); align-self: start } .passos li > b::before { content: ""; box-sizing: border-box; flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--contorno); border-radius: 50%; text-align: center; font-size: 13px; line-height: 16px }
+.passos .feito > b::before { content: "✓"; background: var(--ok-m); border-color: var(--ok-m); color: #fff } .passos .agora > b::before { border: 6px solid var(--acao) } .passos .depois > b { color: var(--suave); font-weight: 400 }
+.eventos { list-style: none; margin: 0 0 var(--e4); padding: 0 } .eventos li { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: var(--e1) var(--e4); align-items: start; padding: var(--e3) 0; border-bottom: 1px solid var(--linha) }
+.quando { color: var(--suave) } .troca + .eventos { margin-top: var(--e4) }
+.dobra { border-top: 1px solid var(--linha); padding: var(--e4) 0 } .dobra:last-child { border-bottom: 1px solid var(--linha) }
+.abre.largo[open] { display: block; width: 100%; padding: var(--e4); background: var(--cal); border-radius: var(--canto-painel) } .abre.largo[open] > summary { margin-bottom: var(--e4) }
+.opcao { display: flex; align-items: center; gap: var(--e2) } .opcao input { margin: 0 }
 
 /* Desenho do prédio */
 .predio { max-width: 960px; margin: auto; border-bottom: 10px solid var(--predio-chao) }
@@ -147,9 +161,8 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
 .entrar { max-width: 380px; margin: 12vh auto 0; padding: 0 var(--e5) } .entrar h1 { margin-bottom: var(--e5) } .entrar button { width: 100%; margin-top: var(--e4) }
 .entrar .cartao { border-radius: 0 0 var(--canto-painel) var(--canto-painel) } .fachada .janelas { background: var(--azulejo) 0 0 / 20px 20px var(--predio-parede); margin: 0 }
 
-/* Aumentos: legenda das cores */
-.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); margin: var(--e4) 0 0; padding: 0; font: 400 var(--t-nota) var(--familia); color: var(--suave) }
-.legenda li { display: flex; gap: var(--e2) } .legenda li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--cor) }
+/* Várias cartas */
+.acoes .resposta { flex-basis: 100% } .resposta .caixa { margin: var(--e2) 0 0 }
 .anular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e4); margin: var(--e4) 0 }
 
 /* Despesas e impostos */
@@ -188,6 +201,8 @@ summary { cursor: pointer; color: var(--acao); font-weight: 600 } details[open] 
   .rascunhos .desc { grid-column: 2 / -1; grid-row: 1 } .rascunhos li > label:nth-of-type(1) { grid-column: 2; grid-row: 2 } .rascunhos li > label:nth-of-type(4) { grid-column: 3; grid-row: 2 } .rascunhos li > label:nth-of-type(3) { grid-column: 2 / -1; grid-row: 3 }
 }
 @media (max-width: 560px) {
+  .passos li, .eventos li { grid-template-columns: minmax(0, 1fr) } .passos li > div { padding-left: 28px }
+  .parte .troca { display: grid; grid-template-columns: 1fr 1fr } .parte .troca a:nth-child(3) { border-left: 0 } .parte .troca a:nth-child(n+3) { border-top: 1px solid var(--acao) }
   .cartao:not(.rolar, :has(table)):has(> form, .grelha), .cartao.largar { padding: var(--e4) }
   .telhado { height: 30px } .piso { margin: 0 6px; padding: 30px 8px 10px; gap: 8px } .piso .num { left: 8px; top: 0; transform: none; border-radius: 0 0 var(--canto) var(--canto) }
   .piso.gar > div { grid-template-columns: 1fr 1fr; gap: 8px } .placa { padding: 8px 10px 10px }

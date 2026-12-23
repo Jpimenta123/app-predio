@@ -4,7 +4,7 @@ import { Troca } from './troca'
 import { lerImpostos } from '@/lib/bd'
 import { situacaoImposto, type Imposto } from '@/lib/impostos'
 import { lugar } from '@/lib/planta'
-import { dataCurta, euros } from '@/lib/rendas'
+import { anoDosAumentos, coefTexto, dataCurta, euros, percentagem, type Coeficiente } from '@/lib/rendas'
 import { lerResumo, type Linha } from '@/lib/resumo'
 
 function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
@@ -19,6 +19,7 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
         {l.c?.fim && <span className="et av">Sai a {dataCurta(l.c.fim)}</span>}
         {l.futuro && <span className="et">Entra {l.futuro.inquilino} a {dataCurta(l.futuro.inicio)}</span>}
         {l.emOrdem && <span className="et ok">Tudo em ordem</span>}
+        {l.abertas.length > 0 && <span className="et">{l.abertas.length} por resolver</span>}
         {l.sit.cor && <span className={`et ${l.sit.cor === 'vermelho' ? 'er' : 'av'}`}>{l.sit.texto}</span>}
       </span>
     </Link>
@@ -26,18 +27,21 @@ function Fracao({ l, tipo }: { l: Linha; tipo: 'casa' | 'loja' | 'garagem' }) {
 }
 
 /** O que há para fazer, com o mais urgente primeiro. Cada aviso abre a linha onde se resolve. */
-function avisos(linhas: Linha[], impostos: Imposto[], dia: string) {
-  const emAumentos = (l: Linha) => `/aumentos?ano=${l.prox!.inicio.slice(0, 4)}&f=${l.u.id}#f${l.u.id}`
+function avisos(linhas: Linha[], impostos: Imposto[], ano: number, k: Coeficiente | undefined, dia: string) {
+  const aumento = (l: Linha) => `/fracao/${l.u.id}#aumento`
+  const ordem = ['vermelho', 'amarelo', '']
   const passou = (cor: string, texto: string) => (cor === 'vermelho' ? `${texto} ` : '')
   return [
-    ...linhas.filter(l => l.confirmar).map(l => ({ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: emAumentos(l),
+    ...linhas.filter(l => l.confirmar).map(l => ({ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: aumento(l),
       texto: `${passou(l.sit.cor, 'Pagamento em atraso.')}Já paga a nova renda de € ${euros(l.prox!.valor)}?` })),
-    ...linhas.filter(l => l.urgente).map(l => ({ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: emAumentos(l),
+    ...linhas.filter(l => l.urgente).map(l => ({ chave: `f${l.u.id}`, cor: l.sit.cor, nome: l.u.nome, para: aumento(l),
       texto: `${passou(l.sit.cor, 'O prazo habitual passou.')}Carta tem de chegar até ${dataCurta(l.prox!.limite)}` })),
     ...impostos.map(i => ({ i, cor: situacaoImposto(i, dia).cor })).filter(x => x.cor === 'amarelo' || x.cor === 'vermelho').map(({ i, cor }) => ({
       chave: `i${i.id}`, cor, nome: i.tipo === 'Outro' && i.descricao ? i.descricao : `${i.tipo} de ${i.ano}`, para: `/impostos?ano=${i.prazo.slice(0, 4)}&i=${i.id}#i${i.id}`,
       texto: `${passou(cor, 'O prazo passou.')}€ ${euros(i.valor)} até ${dataCurta(i.prazo)}` })),
-  ].sort((a, b) => Number(b.cor === 'vermelho') - Number(a.cor === 'vermelho'))
+    ...(k ? [] : [{ chave: 'k', cor: 'amarelo', nome: `Coeficiente de ${ano}`, para: `/aumentos?ano=${ano}`, texto: 'Falta para calcular os aumentos e fazer as cartas' }]),
+    ...linhas.flatMap(l => l.abertas.map(o => ({ chave: `o${o.id}`, cor: '', nome: l.u.nome, para: `/fracao/${l.u.id}#a-fazer`, texto: `${o.tipo}: ${o.texto}` }))),
+  ].sort((a, b) => ordem.indexOf(a.cor) - ordem.indexOf(b.cor))
 }
 
 function Desenho({ linhas }: { linhas: Linha[] }) {
@@ -64,12 +68,13 @@ function Desenho({ linhas }: { linhas: Linha[] }) {
 }
 
 export default async function Predio({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
-  const [{ ver }, { dia, linhas, total, futuro, vagas }, impostos] = await Promise.all([searchParams, lerResumo(), lerImpostos()])
+  const [{ ver }, { dia, linhas, ks, total, futuro, vagas }, impostos] = await Promise.all([searchParams, lerResumo(), lerImpostos()])
   if (!linhas.length) return (
     <div className="cartao"><h2>Ainda não há dados</h2>
       <p>Vai a <Link href="/definicoes">Definições</Link> e carrega o ficheiro com os dados do prédio.</p></div>
   )
-  const tratar = avisos(linhas, impostos, dia), lista = ver === 'lista'
+  const ano = anoDosAumentos(dia), k = ks.find(x => x.ano === ano)
+  const tratar = avisos(linhas, impostos, ano, k, dia), lista = ver === 'lista'
 
   return (
     <>
@@ -77,7 +82,7 @@ export default async function Predio({ searchParams }: { searchParams: Promise<{
       <section className="tratar"><h2>A tratar</h2>
         {tratar.length ? <ul>{tratar.map(t => (
           <li key={t.chave} className={t.cor}><Link href={t.para}><b>{t.nome}</b><span>{t.texto}</span></Link></li>))}</ul>
-          : <p><span className="et ok">Tudo em ordem</span> <span className="suave">Não há cartas, pagamentos nem impostos para tratar agora.</span></p>}
+          : <p><span className="et ok">Tudo em ordem</span> <span className="suave">Não há nada para tratar agora.</span></p>}
       </section>
       <div className="barra">
         <div className="totais">
@@ -87,6 +92,8 @@ export default async function Predio({ searchParams }: { searchParams: Promise<{
         </div>
         <Troca nome="Ver as frações em" vistas={[{ nome: 'Desenho', para: '/', ativa: !lista }, { nome: 'Lista', para: '/?ver=lista', ativa: lista }]} />
       </div>
+      <div className="coeficiente"><span>Coeficiente de {ano}: <b>{k ? `${coefTexto(k.valor)} (${percentagem(k.valor)})` : 'por preencher'}</b></span>
+        <Link className="botao sec mini" href={`/aumentos?ano=${ano}`}>Coeficiente e várias cartas</Link></div>
       {lista ? <Lista linhas={linhas} /> : <Desenho linhas={linhas} />}
     </>
   )

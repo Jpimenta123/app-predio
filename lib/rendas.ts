@@ -31,6 +31,9 @@ export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho'
 
 export const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date())
 
+/** Ano dos aumentos a preparar: o coeficiente do ano seguinte sai em setembro ou outubro. */
+export const anoDosAumentos = (dia: string) => Number(dia.slice(0, 4)) + (Number(dia.slice(5, 7)) >= 9 ? 1 : 0)
+
 export function dataValida(s: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
   const d = new Date(s + 'T00:00:00Z')

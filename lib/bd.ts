@@ -2,6 +2,7 @@ import 'server-only'
 import type { Definicoes } from './carta'
 import type { Despesa } from './despesas'
 import type { Imposto } from './impostos'
+import type { Ocorrencia } from './historico'
 import type { Coeficiente, Unidade } from './rendas'
 
 type Linha = Record<string, any>
@@ -35,6 +36,9 @@ const ESQUEMA = [
   `create table if not exists impostos (
     id serial primary key, tipo text not null, ano int not null, descricao text not null default '',
     valor numeric(10,2) not null check (valor <> 0), prazo date not null, pago_em date, anexo text)`,
+  // Tarefas e queixas. "onde" é o nome da fração, pela mesma razão das despesas.
+  `create table if not exists ocorrencias (
+    id serial primary key, onde text not null, tipo text not null, texto text not null, data date not null, resolvida_em date)`,
   // Correção de um nome que vinha incompleto do Excel.
   `update unidades set nome = 'Garagem 6' where nome = 'Garagem' and codigo = '5275F'`,
   // Pedido da dona a 22/12/2026: a renda de 2027 da Garagem 6 ficou sem data de carta; leva a da Garagem 2. A marca faz com que só corra uma vez.
@@ -140,10 +144,14 @@ export async function lerImpostos(): Promise<Imposto[]> {
   return r.map(i => ({ ...i, valor: Number(i.valor) })) as Imposto[]
 }
 
-/** Os ficheiros anexados não vão na cópia; as despesas e os impostos sim. */
+export async function lerOcorrencias(): Promise<Ocorrencia[]> {
+  return await q('select id, onde, tipo, texto, data::text, resolvida_em::text from ocorrencias order by data desc, id desc') as Ocorrencia[]
+}
+
+/** Os ficheiros anexados não vão na cópia; as despesas, os impostos, as tarefas e as queixas sim. */
 export async function exportar() {
-  const [unidades, coeficientes, definicoes, despesas, impostos] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes(), lerDespesas(), lerImpostos()])
-  return { versao: 1, unidades, coeficientes, definicoes, despesas, impostos }
+  const [unidades, coeficientes, definicoes, despesas, impostos, ocorrencias] = await Promise.all([lerUnidades(), lerCoeficientes(), lerDefinicoes(), lerDespesas(), lerImpostos(), lerOcorrencias()])
+  return { versao: 1, unidades, coeficientes, definicoes, despesas, impostos, ocorrencias }
 }
 
 /** Substitui tudo pelo conteúdo da cópia. Se algo falhar, fica tudo como estava. */
@@ -174,7 +182,7 @@ export async function importar(d: any) {
       await q('insert into coeficientes (ano, valor, aviso, data_aviso, dr_numero, data_dr) values ($1,$2,$3,$4,$5,$6)',
         [k.ano, k.valor, k.aviso ?? '', k.data_aviso ?? null, k.dr_numero ?? '', k.data_dr ?? null])
     }
-    // As cópias antigas não têm despesas nem impostos: nesse caso ficam as que estão no site. Os anexos nunca são apagados aqui.
+    // As cópias antigas não têm despesas, impostos ou ocorrências: nesse caso ficam as que estão no site. Os anexos nunca são apagados aqui.
     if (Array.isArray(d.despesas)) {
       await q('delete from despesas')
       for (const x of [...d.despesas].reverse()) {
@@ -186,6 +194,12 @@ export async function importar(d: any) {
       for (const x of d.impostos) {
         await q('insert into impostos (tipo, ano, descricao, valor, prazo, pago_em, anexo) values ($1,$2,$3,$4,$5,$6,$7)',
           [x.tipo, x.ano, x.descricao ?? '', x.valor, x.prazo, x.pago_em ?? null, x.anexo ?? null])
+      }
+    }
+    if (Array.isArray(d.ocorrencias)) {
+      await q('delete from ocorrencias')
+      for (const x of [...d.ocorrencias].reverse()) {
+        await q('insert into ocorrencias (onde, tipo, texto, data, resolvida_em) values ($1,$2,$3,$4,$5)', [x.onde, x.tipo, x.texto, x.data, x.resolvida_em ?? null])
       }
     }
     for (const chave of Object.keys(DEFINICOES_VAZIAS)) {
