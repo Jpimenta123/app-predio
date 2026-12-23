@@ -11,13 +11,7 @@ export function AFazer({ l, ks, total, dia }: { l: Linha; ks: Coeficiente[]; tot
   const { u, c, abertas } = l, nada = !abertas.length && !l.prox && !l.motivo.startsWith('Falta')
   return (
     <section className="parte" id="a-fazer"><h2>A fazer</h2>
-      <Aumento l={l} ks={ks} dia={dia} />
-      {abertas.length > 0 && <ul className="eventos">{abertas.map(o => (
-        <li key={o.id}><span className="quando">{dataCurta(o.data)}</span>
-          <div><span className="et">{o.tipo}</span> <span className="notas">{o.texto}</span></div>
-          <Formulario acao={resolverOcorrencia} botao="Resolvida" classe="sec" mini><input type="hidden" name="id" value={o.id} /></Formulario></li>))}</ul>}
-      {nada && <p className="suave">Nada por resolver.</p>}
-      <div className="acoes cima-4">
+      <div className="acoes cima-3">
         <details className="abre largo"><summary>Acrescentar tarefa ou queixa</summary>
           <Formulario key={total} acao={guardarOcorrencia} botao="Guardar">
             <input type="hidden" name="unidade_id" value={u.id} />
@@ -50,6 +44,12 @@ export function AFazer({ l, ks, total, dia }: { l: Linha; ks: Coeficiente[]; tot
             </div>
           </Formulario></details>}
       </div>
+      <Aumento l={l} ks={ks} dia={dia} />
+      {abertas.length > 0 && <ul className="eventos">{abertas.map(o => (
+        <li key={o.id}><span className="quando">{dataCurta(o.data)}</span>
+          <div><span className="et">{o.tipo}</span> <span className="notas">{o.texto}</span></div>
+          <Formulario acao={resolverOcorrencia} botao="Resolvida" classe="sec" mini><input type="hidden" name="id" value={o.id} /></Formulario></li>))}</ul>}
+      {nada && <p className="suave">Nada por resolver.</p>}
     </section>
   )
 }
